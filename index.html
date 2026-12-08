@@ -733,6 +733,10 @@ input,select,textarea{font-size:16px}button{touch-action:manipulation}
 .wleg{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:11px;color:var(--muted);margin:4px 0 10px}.wleg .lg{display:inline-block;width:18px;height:3px;border-radius:2px;margin-right:6px;vertical-align:middle}.wleg .dash{background:repeating-linear-gradient(90deg,#f2bd66 0 5px,transparent 5px 8px)}
 .wtable{max-height:340px;overflow:auto;border:1px solid var(--line);border-radius:12px}.wtable table{width:100%;border-collapse:collapse;font-size:13px}.wtable th{position:sticky;top:0;background:var(--panel2);text-align:left;padding:8px;color:var(--muted);font-weight:600;font-size:11px}.wtable td{padding:7px 8px;border-top:1px solid var(--line)}.wtable tr{cursor:pointer}.wtable td:last-child,.wtable td:first-child{white-space:nowrap}.wtable tr.sel td{background:#1c4a58;font-weight:700}
 @media(max-width:560px){.wtable th,.wtable td{padding:6px 5px;font-size:12px}}
+
+.cam{margin-top:16px;border-radius:16px;overflow:hidden;background:#000;aspect-ratio:16/10;border:1px solid var(--line)}.cam[hidden]{display:none}.cam iframe{width:100%;height:100%;border:0;display:block}
+#wxMap{height:520px;border-radius:12px;overflow:hidden;background:#0d1f2b}
+@media(max-width:700px){#wxMap{height:400px}}
 </style>
 </head>
 <body>
@@ -753,6 +757,8 @@ input,select,textarea{font-size:16px}button{touch-action:manipulation}
     </div>
     <div class="scorebox"><div class="score" id="score">--<small>/100</small></div><div id="status" class="status">In caricamento</div><div class="sub" id="confidence" style="margin-top:8px">Affidabilità: da valutare</div></div>
   </section>
+
+  <section class="cam" id="webcamBox" hidden></section>
 
   <div class="layout">
     <section class="panel">
@@ -780,6 +786,14 @@ input,select,textarea{font-size:16px}button{touch-action:manipulation}
       <div class="maprow"><div class="seg"><button type="button" id="zSpots">Zona spot</button><button type="button" id="zSicily">Tutta la Sicilia</button><button type="button" id="mapRetry">Ricarica</button><a class="btn" href="https://www.windy.com/38.05/13.9?waves,38.05,13.9,7" target="_blank" rel="noopener">Apri su Windy ↗</a></div></div>
       <p class="smallnote" id="mapStatus" role="status"></p>
       <p class="smallnote">Il colore è l'altezza delle onde (Onde / Entrambi) o la velocità del vento (Vento). Scie azzurre = direzione delle onde, scie bianche = vento. I cerchi sono i nostri spot, colorati dall'indice 0–100 (rosso basso, arancio debole, giallo interessante, turchese buono). Previsioni di modello su una griglia di circa 40 km: vicino alla costa sono indicative. La mappa cambia con il giorno e l'ora scelti sopra.</p>
+    </section>
+    <section class="panel" id="wxPanel">
+      <div class="sectionhead"><h3>Sicilia · meteo</h3><span class="sub" id="wxSub"></span></div>
+      <div class="mapdays" id="wxDays"></div>
+      <div class="mapwrap"><div id="wxMap" role="region" aria-label="Mappa meteo della Sicilia: temperatura, nuvole e pioggia"></div><div class="maplegend"><small id="wxLegendTitle"></small><i id="wxLegendBar"></i><div id="wxLegendTicks"></div></div></div>
+      <div class="mapbar"><button id="wxPrev" type="button" aria-label="Ora precedente">←</button><button id="wxPlay" class="primary" type="button">▶ Play</button><button id="wxNext" type="button" aria-label="Ora successiva">→</button><input id="wxSlider" type="range" min="0" max="0" value="0" aria-label="Ora della previsione meteo"><span id="wxTime"></span></div>
+      <div class="maprow"><div class="seg" id="wxLayerSeg"><button type="button" data-l="meteo" class="active">Meteo</button><button type="button" data-l="temperatura">Temperatura</button><button type="button" data-l="pioggia">Pioggia</button><button type="button" data-l="nuvole">Nuvole</button></div><div class="seg"><button type="button" id="wxSpots">Zona spot</button><button type="button" id="wxSicily">Tutta la Sicilia</button></div></div>
+      <p class="smallnote">Stesso giorno e stessa ora di tutte le altre sezioni: cambiali con i pulsanti, lo slider o Play per vedere le previsioni dei prossimi giorni. «Meteo» mostra la temperatura come colore, con le nuvole in grigio e la pioggia in blu. Sui nostri spot trovi il simbolo del tempo e la temperatura; tocca uno spot per i dettagli.</p>
     </section>
     <section class="panel" id="windPanel">
       <div class="sectionhead"><h3 id="windTitle">Andamento del vento</h3><span class="sub" id="windSub"></span></div>
@@ -928,14 +942,14 @@ async function loadAll(){
  try{
   const [gm,gw,sm,sw]=await Promise.all([
    getJSON(`${M}latitude=${q(GRID)}&longitude=${o(GRID)}&hourly=wave_height,wave_direction,wave_period${tail}`),
-   getJSON(`${W}latitude=${q(GRID)}&longitude=${o(GRID)}&hourly=wind_speed_10m,wind_direction_10m&wind_speed_unit=kn${tail}`),
+   getJSON(`${W}latitude=${q(GRID)}&longitude=${o(GRID)}&hourly=wind_speed_10m,wind_direction_10m,temperature_2m,precipitation,cloud_cover&wind_speed_unit=kn${tail}`),
    getJSON(`${M}latitude=${q(sp)}&longitude=${o(sp)}&hourly=wave_height,wave_period,wave_direction,swell_wave_height,swell_wave_period,swell_wave_direction,wind_wave_height,sea_surface_temperature${tail}`),
-   getJSON(`${W}latitude=${q(sp)}&longitude=${o(sp)}&hourly=temperature_2m,wind_speed_10m,wind_direction_10m,wind_gusts_10m,precipitation_probability,cloud_cover&daily=sunrise,sunset&wind_speed_unit=kn${tail}`)]);
+   getJSON(`${W}latitude=${q(sp)}&longitude=${o(sp)}&hourly=temperature_2m,wind_speed_10m,wind_direction_10m,wind_gusts_10m,precipitation_probability,precipitation,cloud_cover,weather_code&daily=sunrise,sunset&wind_speed_unit=kn${tail}`)]);
   if(gm.length!==GRID.length||gw.length!==GRID.length||sm.length!==spots.length||sw.length!==spots.length)throw Error("risposta incompleta");
   const T=sw[0].hourly.time;if([gm[0],gw[0],sm[0]].some(x=>x.hourly.time.length!==T.length||x.hourly.time[0]!==T[0]))throw Error("serie orarie non allineate, riprova tra un minuto");
   D.T=T;D.G=GRID.map((_,i)=>({m:gm[i].hourly,w:gw[i].hourly}));D.SP=Object.fromEntries(spots.map((s,i)=>[s.id,{m:sm[i].hourly,w:sw[i].hourly,daily:sw[i].daily}]));D.sc={};NV={};D.at=Date.now();
   const r=rome();S.today=r.date;if(S.date===r.date&&!S.manual)S.hour=r.hour;if(kOf(S.date,S.hour)<0){S.date=T[0].slice(0,10);S.hour=Math.min(S.hour,23)}
-  $("forecastDate").min=T[0].slice(0,10);$("forecastDate").max=T[T.length-1].slice(0,10);const sl=$("mSlider");sl.min=0;sl.max=T.length-1;sl.disabled=false;$("mPlay").disabled=false;
+  $("forecastDate").min=T[0].slice(0,10);$("forecastDate").max=T[T.length-1].slice(0,10);const sl=$("mSlider");sl.min=0;sl.max=T.length-1;sl.disabled=false;$("mPlay").disabled=false;$("wxSlider").min=0;$("wxSlider").max=T.length-1;$("wxSlider").disabled=false;$("wxPlay").disabled=false;let tmn=99,tmx=-99;for(const g of D.G)for(const v of (g.w.temperature_2m||[]))if(Number.isFinite(v)){if(v<tmn)tmn=v;if(v>tmx)tmx=v}if(tmn<=tmx){const md=(tmn+tmx)/2;WX.tmin=Math.floor(Math.min(tmn,md-5))-1;WX.tmax=Math.ceil(Math.max(tmx,md+5))+1}for(const x in WXN)delete WXN[x];
   $("mapUpdated").textContent="Aggiornato "+pad2(new Date().getHours())+":"+pad2(new Date().getMinutes());
   renderDays();st("Tocca uno spot per i dettagli · trascina per spostare la mappa.");renderAll();startFlow();
  }catch(e){const m=(e.name==="AbortError"?"tempo scaduto":e.message);st("Previsioni non disponibili: "+m+". Premi «Ricarica».");if(!D.T.length){$("summary").textContent="Previsioni non disponibili ("+m+"). Controlla la connessione e premi Aggiorna.";$("status").textContent="Dati non disponibili"}}
@@ -962,7 +976,7 @@ function setSel(p){
  if(p.hour!==undefined){S.hour=Math.max(0,Math.min(23,p.hour));S.manual=!p.auto}
  $("spotSelect").value=S.spot.id;$("forecastDate").value=S.date;renderAll();
 }
-function renderAll(){renderHero();renderBars();renderWind();renderWeek();renderRank();renderMap()}
+function renderAll(){toggleCam();renderHero();renderBars();renderWind();renderWx();renderWeek();renderRank();renderMap()}
 const setM=(id,v,u,n=1)=>{$(id).innerHTML=`${fmt(v,n)} <span class="unit">${u}</span>`};
 function renderHero(){
  const s=S.spot,k=curK(),f=feat(s,k),dl=dayName(S.date,{weekday:"long",day:"numeric",month:"long"}),hh=pad2(S.hour)+":00";
@@ -974,7 +988,7 @@ function renderHero(){
  paintStatus(f.sc);$("confidence").textContent="Stima indicativa · previsione modellistica, non misurazione di boa";
  $("updated").textContent="AGGIORNATO "+pad2(new Date(D.at).getHours())+":"+pad2(new Date(D.at).getMinutes());
  $("summary").textContent=`Alle ${hh}: onde ${fmt(f.wave)} m, periodo ${fmt(f.period,0)} s, swell da ${compass(f.swellDir||0)}. Vento ${fmt(f.wind)} nodi da ${compass(f.windDir||0)} (${windName(f.windDir||0)}${wt?", "+wt:""}), raffiche ${fmt(f.gust)} nodi.`;
- setM("wave",f.wave,"m");setM("period",f.period,"s",0);setM("wind",f.wind,"kn");$("windDirTxt").textContent=Number.isFinite(f.windDir)?`da ${compass(f.windDir)} ${Math.round(deg(f.windDir))}° · ${windName(f.windDir)}`:"";setM("direction",f.swellDir,"°",0);setM("water",f.sst,"°C");setM("air",f.air,"°C");setM("gust",f.gust,"kn");setM("windwave",f.windWave,"m");
+ setM("wave",f.wave,"m");setM("period",f.period,"s",0);setM("wind",f.wind,"kn");$("windDirTxt").textContent=Number.isFinite(f.windDir)?`da ${compass(f.windDir)} ${Math.round(deg(f.windDir))}° · ${windName(f.windDir)}`:"";$("direction").textContent=Number.isFinite(f.swellDir)?compass(f.swellDir):"—";setM("water",f.sst,"°C");setM("air",f.air,"°C");setM("gust",f.gust,"kn");setM("windwave",f.windWave,"m");
  $("sunNote").textContent=(u?`Alba ${u.riseT} · Tramonto ${u.setT}. `:"")+(Number.isFinite(f.sst)?`Acqua a ${fmt(f.sst,0)} °C: ${suit(f.sst)} (indicativo).`:"");
  $("hourWave").textContent=fmt(f.wave)+" m";$("hourPeriod").textContent=fmt(f.period,0)+" s";$("hourSwell").textContent=compass(f.swellDir??0);$("hourSwellH").textContent=fmt(f.swellH)+" m";
  $("hourWind").textContent=fmt(f.wind,0)+" kn "+compass(f.windDir??0);$("hourWindDir").textContent=Number.isFinite(f.windDir)?windName(f.windDir)+(wt?" · "+wt:""):"—";$("hourGust").textContent=fmt(f.gust,0)+" kn";
@@ -1127,7 +1141,7 @@ function tick(now){
 }
 function pinIcon(s){const f=feat(s,curK()),c=scColor(f?f.sc:null);return L_.divIcon({className:"",iconSize:[0,0],html:`<div class="sp${s.id===S.spot.id?" sel":""}" style="--c:${c}"><i class="dot"></i><div class="pl" style="left:${s.lab[0]}px;top:${s.lab[1]}px"><b>${s.short}</b><span>${f&&Number.isFinite(f.wave)?fmt(f.wave)+" m":"—"}</span></div></div>`})}
 function popupFor(s){const f=feat(s,curK()),d=document.createElement("div");d.innerHTML=`<b>${s.name}</b><br>`+(f?`Onde ${fmt(f.wave)} m · ${fmt(f.period,0)} s · swell da ${compass(f.swellDir||0)}<br>Vento ${fmt(f.wind,0)} kn da ${compass(f.windDir||0)} (${windType(s,f.windDir)})<br>Indice ${f.sc??"—"}/100`:"Previsione non disponibile");const b=document.createElement("button");b.type="button";b.textContent="Apri spot";b.style.marginTop="8px";b.onclick=()=>{map.closePopup();setSel({spot:s});$("spotName").scrollIntoView({behavior:"smooth",block:"start"})};d.appendChild(b);return d}
-function renderDays(){const days=[...new Set(D.T.map(t=>t.slice(0,10)))].slice(0,7),box=$("mapDays");box.replaceChildren();days.forEach(d=>{const b=document.createElement("button");b.type="button";b.dataset.d=d;b.textContent=d===S.today?"Oggi":dayName(d,{weekday:"short"})+" "+Number(d.slice(8));b.onclick=()=>setSel({date:d});box.appendChild(b)})}
+function renderDays(){const days=[...new Set(D.T.map(t=>t.slice(0,10)))].slice(0,7);["mapDays","wxDays"].forEach(id=>{const box=$(id);box.replaceChildren();days.forEach(d=>{const b=document.createElement("button");b.type="button";b.dataset.d=d;b.textContent=d===S.today?"Oggi":dayName(d,{weekday:"short"})+" "+Number(d.slice(8));b.onclick=()=>setSel({date:d});box.appendChild(b)})})}
 function legend(){const w=R.layer==="wind",lg=$("mLegend");$("legendBar").style.background="linear-gradient(90deg,"+PAL[w?"wind":"wave"].map(c=>`rgb(${c})`).join(",")+")";$("legendTicks").innerHTML=(w?["0","6","12","18","24","30+ kn"]:["0","0,5","1","1,5","2","2,5","3+ m"]).map(x=>`<span>${x}</span>`).join("");$("legendTitle").textContent=w?"Velocità del vento":"Altezza delle onde"}
 function renderMap(){
  if(!map||!D.T.length)return;const k=curK();if(k<0)return;
@@ -1137,7 +1151,7 @@ function renderMap(){
  drawSurface();spots.forEach(s=>{const p=pins[s.id];if(!p)return;p.setIcon(pinIcon(s));if(p.isPopupOpen())p.getPopup().setContent(popupFor(s))});refreshField();
 }
 function stepK(d){const k=curK()+d;if(k<0||k>=D.T.length)return false;const t=D.T[k];setSel({date:t.slice(0,10),hour:+t.slice(11,13)});return true}
-function play(on){clearInterval(R.timer);R.timer=null;$("mPlay").textContent=on?"❚❚ Pausa":"▶ Play";if(on)R.timer=setInterval(()=>{if(document.hidden||!$("forecastPage").classList.contains("active"))return;if(!stepK(1))play(false)},1000/R.speed)}
+function play(on){clearInterval(R.timer);R.timer=null;$("mPlay").textContent=$("wxPlay").textContent=on?"❚❚ Pausa":"▶ Play";if(on)R.timer=setInterval(()=>{if(document.hidden||!$("forecastPage").classList.contains("active"))return;if(!stepK(1))play(false)},1000/R.speed)}
 function seg(id,attr,fn){$(id).querySelectorAll("button[data-"+attr+"]").forEach(b=>b.onclick=()=>{$(id).querySelectorAll("button[data-"+attr+"]").forEach(x=>x.classList.toggle("active",x===b));fn(b.dataset[attr])})}
 const L_=window.L;
 let userMoved=false;
@@ -1181,9 +1195,84 @@ function initUI(){
  $("zSpots").onclick=fitSpots;$("zSicily").onclick=fitSicily;
  document.addEventListener("visibilitychange",()=>{if(document.hidden)return;const r=rome();if(r.date!==S.today){S.today=r.date;S.date=r.date;S.hour=r.hour;S.manual=false;loadAll()}else if(Date.now()-D.at>30*60000)loadAll()});
 }
+/* ===== Webcam (solo Isola delle Femmine) ===== */
+const CAM="https://www.skylinewebcams.com/webcam/italia/sicilia/palermo/isola-delle-femmine.html?w=826";
+function toggleCam(){const b=$("webcamBox"),show=S.spot.id==="isola";b.hidden=!show;if(show&&!b.firstElementChild){const f=document.createElement("iframe");f.src=CAM;f.title="Webcam Isola delle Femmine";f.loading="lazy";f.setAttribute("allow","autoplay; fullscreen");f.setAttribute("scrolling","no");b.appendChild(f)}}
+
+/* ===== Mappa meteo: temperatura, nuvole, pioggia (stesso giorno e stessa ora degli altri moduli) ===== */
+let wxMap=null,wxSurf=null,wxCv=null,wxCtx=null,wxPins={},wxMoved=false;
+const WX={tmin:5,tmax:25,layer:"meteo"},WXN={};
+const PALT=["#4b2a8f","#2f5fc5","#2aa6d6","#5fd08a","#f1e060","#f59a45","#e0475b"].map(hex),PALR=["#12283b","#245d94","#3aa0e0","#8fd8ff","#d8a6ff","#ff6fd0"].map(hex),PALC=["#10304b","#4f6f8c","#a9b8c6","#eef2f5"].map(hex);
+const LUTX={t:lut(PALT),r:lut(PALR),c:lut(PALC)};
+const WXD={0:"sereno",1:"poco nuvoloso",2:"parzialmente nuvoloso",3:"coperto",45:"nebbia",48:"nebbia con brina",51:"pioggerella debole",53:"pioggerella",55:"pioggerella intensa",56:"pioggerella gelata",57:"pioggerella gelata",61:"pioggia debole",63:"pioggia",65:"pioggia forte",66:"pioggia gelata",67:"pioggia gelata",71:"neve debole",73:"neve",75:"neve forte",77:"nevischio",80:"rovesci deboli",81:"rovesci",82:"rovesci violenti",85:"rovesci di neve",86:"rovesci di neve forti",95:"temporale",96:"temporale con grandine",99:"temporale con grandine forte"};
+function wxIcon(c,day,cl,pr){
+ if(!Number.isFinite(c)){if(pr>=2.5)return"🌧️";if(pr>=.1)return"🌦️";c=cl>=80?3:cl>=50?2:cl>=20?1:0}
+ if(c>=95)return"⛈️";if((c>=71&&c<=77)||c>=85)return"🌨️";if(c>=80)return c>=82?"🌧️":"🌦️";if(c>=61)return"🌧️";if(c>=51)return"🌦️";if(c>=45)return"🌫️";if(c===3)return"☁️";if(c===2)return day?"⛅":"☁️";if(c===1)return day?"🌤️":"🌙";return day?"☀️":"🌙";
+}
+const wxDesc=(c,cl,pr)=>WXD[c]||(pr>=2.5?"pioggia":pr>=.1?"pioggia debole":cl>=80?"coperto":cl>=50?"nuvoloso":cl>=20?"poco nuvoloso":"sereno");
+function wxAt(s,k){
+ const d=D.SP[s.id];if(!d||k<0||k>=D.T.length)return null;const w=d.w,t=D.T[k],day=isDay(s,t.slice(0,10),+t.slice(11,13));
+ const o={temp:w.temperature_2m?.[k],pr:w.precipitation?.[k],prob:w.precipitation_probability?.[k],cloud:w.cloud_cover?.[k],code:w.weather_code?.[k]};o.icon=wxIcon(o.code,day,o.cloud,o.pr);o.desc=wxDesc(o.code,o.cloud,o.pr);return o;
+}
+function wxNodes(k){
+ if(WXN[k])return WXN[k];if(Object.keys(WXN).length>40)for(const x in WXN)delete WXN[x];
+ const n=GRID.length,t=new Float32Array(n),p=new Float32Array(n),c=new Float32Array(n);let sum=0,cnt=0;
+ for(let i=0;i<n;i++){const w=D.G[i].w,tv=w.temperature_2m?.[k],pv=w.precipitation?.[k],cv=w.cloud_cover?.[k];t[i]=Number.isFinite(tv)?tv:NaN;if(Number.isFinite(tv)){sum+=tv;cnt++}p[i]=Number.isFinite(pv)?pv:0;c[i]=Number.isFinite(cv)?cv:0}
+ const m=cnt?sum/cnt:15;for(let i=0;i<n;i++)if(!Number.isFinite(t[i]))t[i]=m;
+ return WXN[k]={t,p,c};
+}
+const bl=(a,p,fx,fy)=>(a[p]*(1-fx)+a[p+1]*fx)*(1-fy)+(a[p+11]*(1-fx)+a[p+12]*fx)*fy;
+function drawWx(){
+ if(!RW)prepRaster();
+ if(!wxCv){wxCv=document.createElement("canvas");wxCv.width=MW;wxCv.height=MH;wxCtx=wxCv.getContext("2d")}
+ const nv=wxNodes(curK()),im=wxCtx.createImageData(MW,MH),d=im.data,n=MW*MH,mode=WX.layer,span=(WX.tmax-WX.tmin)||1,LT=LUTX.t,LR=LUTX.r,LC=LUTX.c;
+ for(let q=0;q<n;q++){
+  const p=RW.p[q],fx=RW.fx[q],fy=RW.fy[q],o=q*4;let r,g,b;
+  if(mode==="pioggia"){const pr=bl(nv.p,p,fx,fy),i=Math.min(255,Math.round(Math.sqrt(Math.max(0,pr)/10)*255))*3;r=LR[i];g=LR[i+1];b=LR[i+2]}
+  else if(mode==="nuvole"){const cl=bl(nv.c,p,fx,fy),i=Math.max(0,Math.min(255,Math.round(cl/100*255)))*3;r=LC[i];g=LC[i+1];b=LC[i+2]}
+  else{const t=bl(nv.t,p,fx,fy),i=Math.max(0,Math.min(255,Math.round((t-WX.tmin)/span*255)))*3;r=LT[i];g=LT[i+1];b=LT[i+2];
+   if(mode==="meteo"){const cl=bl(nv.c,p,fx,fy)/100*.6,pr=bl(nv.p,p,fx,fy);r+=(205-r)*cl;g+=(212-g)*cl;b+=(220-b)*cl;if(pr>.05){const m=Math.min(1,pr/3)*.85;r+=(46-r)*m;g+=(120-g)*m;b+=(220-b)*m}}}
+  d[o]=r;d[o+1]=g;d[o+2]=b;d[o+3]=255}
+ wxCtx.putImageData(im,0,0);const url=wxCv.toDataURL("image/jpeg",.92);
+ if(wxSurf)wxSurf.setUrl(url);else wxSurf=L_.imageOverlay(url,EXT,{pane:"surface",interactive:false}).addTo(wxMap);
+}
+function wxLegend(){
+ const m=WX.layer,grad=P=>"linear-gradient(90deg,"+P.map(c=>`rgb(${c})`).join(",")+")",sp=a=>a.map(x=>`<span>${x}</span>`).join("");
+ if(m==="pioggia"){$("wxLegendBar").style.background=grad(PALR);$("wxLegendTicks").innerHTML=sp(["0","0,4","1,6","3,6","6,4","10+ mm/h"]);$("wxLegendTitle").textContent="Pioggia (mm all'ora)"}
+ else if(m==="nuvole"){$("wxLegendBar").style.background=grad(PALC);$("wxLegendTicks").innerHTML=sp(["0%","25%","50%","75%","100%"]);$("wxLegendTitle").textContent="Copertura nuvolosa"}
+ else{$("wxLegendBar").style.background=grad(PALT);$("wxLegendTicks").innerHTML=sp([0,1,2,3,4].map(i=>Math.round(WX.tmin+(WX.tmax-WX.tmin)*i/4)+(i===4?" °C":"°")));$("wxLegendTitle").textContent=m==="meteo"?"Temperatura · grigio = nuvole · blu = pioggia":"Temperatura (°C)"}
+}
+function wxPinIcon(s){const w=wxAt(s,curK());return L_.divIcon({className:"",iconSize:[0,0],html:`<div class="sp${s.id===S.spot.id?" sel":""}" style="--c:#5dd6d0"><i class="dot"></i><div class="pl" style="left:${s.lab[0]}px;top:${s.lab[1]}px"><b>${s.short}</b><span>${w?w.icon+" "+fmt(w.temp,0)+"°":"—"}</span></div></div>`})}
+function wxPopup(s){const w=wxAt(s,curK()),d=document.createElement("div");d.innerHTML=`<b>${s.name}</b><br>`+(w?`${w.icon} ${cap(w.desc)} · ${fmt(w.temp,0)} °C<br>Pioggia ${fmt(w.pr)} mm/h · probabilità ${Number.isFinite(w.prob)?Math.round(w.prob)+" %":"—"}<br>Nuvole ${Number.isFinite(w.cloud)?Math.round(w.cloud)+" %":"—"}`:"Previsione non disponibile");const b=document.createElement("button");b.type="button";b.textContent="Apri spot";b.style.marginTop="8px";b.onclick=()=>{wxMap.closePopup();setSel({spot:s});$("spotName").scrollIntoView({behavior:"smooth",block:"start"})};d.appendChild(b);return d}
+function renderWx(){
+ if(!wxMap||!D.T.length)return;const k=curK();if(k<0)return;
+ $("wxSlider").value=k;$("wxSub").textContent=dayName(S.date,{weekday:"long",day:"numeric",month:"long"})+" · "+pad2(S.hour)+":00";$("wxTime").textContent=dayName(S.date,{weekday:"short",day:"numeric",month:"short"})+" · "+pad2(S.hour)+":00";
+ $("wxPrev").disabled=k<=0;$("wxNext").disabled=k>=D.T.length-1;
+ document.querySelectorAll("#wxDays button").forEach(b=>b.classList.toggle("active",b.dataset.d===S.date));
+ wxLegend();drawWx();spots.forEach(s=>{const p=wxPins[s.id];if(!p)return;p.setIcon(wxPinIcon(s));if(p.isPopupOpen())p.getPopup().setContent(wxPopup(s))});
+}
+function wxFit(){wxMoved=false;wxMap.fitBounds([[36.45,12.2],[38.55,15.8]],{paddingTopLeft:[6,78],paddingBottomRight:[6,44]})}
+function initWxMap(){
+ wxMap=L_.map("wxMap",{scrollWheelZoom:false,zoomSnap:.25,zoomDelta:.5,maxZoom:11,maxBounds:EXT,maxBoundsViscosity:1});
+ wxMap.createPane("surface").style.zIndex=350;wxMap.createPane("land").style.zIndex=360;
+ const BD=[[1,11.3],[1,18.4],[1,9.5],[0,35],[0,39.9],[0,37.6]],bd=(a,b)=>BD.some(([i,v])=>Math.abs(a[i]-v)<.002&&Math.abs(b[i]-v)<.002);
+ COAST.forEach(r=>{L_.polygon(r,{pane:"land",stroke:false,fillColor:"#0d1f2b",fillOpacity:.14,interactive:false}).addTo(wxMap);const segs=[];let cur=[];for(let i=0;i<r.length;i++){const a=r[i],b=r[(i+1)%r.length];if(bd(a,b)){if(cur.length)segs.push(cur);cur=[]}else{if(!cur.length)cur.push(a);cur.push(b)}}if(cur.length)segs.push(cur);L_.polyline(segs,{pane:"land",className:"landp",color:"#e8f3f9",weight:1.3,interactive:false,smoothFactor:.8}).addTo(wxMap)});
+ [["Palermo",38.116,13.361],["Catania",37.502,15.087],["Messina",38.194,15.554],["Siracusa",37.075,15.287],["Trapani",38.018,12.514],["Agrigento",37.311,13.577],["Gela",37.06,14.25],["Marsala",37.80,12.43]].forEach(c=>L_.marker([c[1],c[2]],{interactive:false,keyboard:false,icon:L_.divIcon({className:"",iconSize:[0,0],html:`<span class="city">${c[0]}</span>`})}).addTo(wxMap));
+ spots.forEach(s=>{wxPins[s.id]=L_.marker([s.lat,s.lon],{icon:wxPinIcon(s),title:s.name,alt:s.name,zIndexOffset:1000}).addTo(wxMap).bindPopup(()=>wxPopup(s),{minWidth:170})});
+ wxMap.attributionControl.addAttribution("Dati: Open-Meteo · Costa: Natural Earth");
+ wxMap.setMinZoom(6);wxFit();wxMap.on("dragstart",()=>{wxMoved=true});
+ if(window.ResizeObserver)new ResizeObserver(()=>{wxMap.invalidateSize();if(!wxMoved)wxFit()}).observe($("wxMap"));
+}
+function initWxUI(){
+ $("wxPlay").onclick=()=>play(!R.timer);$("wxPrev").onclick=()=>stepK(-1);$("wxNext").onclick=()=>stepK(1);
+ $("wxSlider").oninput=e=>{const t=D.T[Number(e.target.value)];if(t)setSel({date:t.slice(0,10),hour:+t.slice(11,13)})};
+ seg("wxLayerSeg","l",l=>{WX.layer=l;renderWx()});
+ $("wxSpots").onclick=()=>{if(!wxMap)return;wxMoved=true;wxMap.fitBounds([[37.9,12.45],[38.35,14.2]],{paddingTopLeft:[20,80],paddingBottomRight:[20,40]})};$("wxSicily").onclick=()=>{if(wxMap)wxFit()};
+}
+
 function setup(){
- initUI();
- if(!window.L){st("Libreria cartografica non disponibile: la mappa è disattivata, il resto dell'app funziona.")}else initMap();
+ initUI();initWxUI();
+ if(!window.L){st("Libreria cartografica non disponibile: la mappa è disattivata, il resto dell'app funziona.")}else{initMap();initWxMap()}
  loadAll();
 }
 
@@ -1204,7 +1293,7 @@ function initCalibration(){
  $("clearData").addEventListener("click",()=>{if(confirm("Vuoi cancellare tutte le osservazioni salvate su questo dispositivo? Questa operazione non si può annullare.")){observations=[];persistObservations()}});
  renderCalibration();
 }
-function showPage(which){const cal=which==="calibration";$("forecastPage").classList.toggle("active",!cal);$("calibrationPage").classList.toggle("active",cal);$("tabForecast").classList.toggle("active",!cal);$("tabCalibration").classList.toggle("active",cal);if(map&&!cal)setTimeout(()=>map.invalidateSize(),100)}
+function showPage(which){const cal=which==="calibration";$("forecastPage").classList.toggle("active",!cal);$("calibrationPage").classList.toggle("active",cal);$("tabForecast").classList.toggle("active",!cal);$("tabCalibration").classList.toggle("active",cal);if(!cal)setTimeout(()=>{if(map)map.invalidateSize();if(wxMap)wxMap.invalidateSize()},100)}
 function renderCalibration(){
  if(!$("calTotal"))return;$("calTotal").textContent=observations.length;$("recordCount").textContent=`${observations.length} registrazioni`;
  $("spotCalibration").innerHTML=spots.map(s=>{const rows=observations.filter(o=>o.spotId===s.id),n=rows.length,pct=Math.min(100,n/20*100),state=n<5?"In raccolta dati":n<20?"Calibrazione iniziale":"Dataset più consistente";return `<div style="margin:12px 0"><div style="display:flex;justify-content:space-between;gap:8px;font-size:12px"><b>${s.name}</b><span>${n} osservazioni · ${state}</span></div><div class="bar"><i style="width:${pct}%"></i></div></div>`}).join("");
