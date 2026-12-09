@@ -7,12 +7,12 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Surf Sicilia">
+<meta name="apple-mobile-web-app-title" content="Mamà Surf">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
   <meta name="theme-color" content="#071b2b">
-  <title>Sicily Surf Forecast</title>
+  <title>Mamà Surf</title>
   <link rel="preconnect" href="https://api.open-meteo.com">
   <link rel="preconnect" href="https://marine-api.open-meteo.com">
     <style>/* Leaflet 1.9.4 (BSD-2) */
@@ -761,7 +761,7 @@ input,select,textarea{font-size:16px}button{touch-action:manipulation}
 <body>
 <div class="wrap">
   <header class="top">
-    <div class="brand"><div class="logo">≈</div><div><h1>SICILY SURF FORECAST</h1><div class="sub">Condizioni marine per i surfisti siciliani</div></div></div>
+    <div class="brand"><div class="logo">≈</div><div><h1>MAMÀ SURF</h1><div class="sub">Condizioni marine per i surfisti siciliani</div></div></div>
     <div class="topright"><select id="spotSelect" aria-label="Seleziona spot"></select><button class="primary" id="refreshBtn">Aggiorna</button></div>
   </header>
 
@@ -874,7 +874,7 @@ input,select,textarea{font-size:16px}button{touch-action:manipulation}
     <div class="notice"><b>Come lavora l'algoritmo:</b> con meno di 5 osservazioni per spot il punteggio resta quello iniziale. Da 5 osservazioni in poi, le condizioni simili a quelle già registrate contribuiscono progressivamente al risultato. È una calibrazione sperimentale, non un modello scientifico né una valutazione della sicurezza.</div>
   </main>
   <div class="notice"><b>Nota importante:</b> l'indice 0–100 è una stima sperimentale basata su regole generiche. Non è una misura certificata della qualità delle onde e non valuta la sicurezza in acqua. Non usare il punteggio come indicazione di sicurezza.</div>
-  <div class="footer">Sicily Surf Forecast · Prototipo 0.2 · Dati Open-Meteo · Verifica sempre le condizioni sul posto.</div>
+  <div class="footer">Mamà Surf · Prototipo 0.2 · Dati Open-Meteo · Verifica sempre le condizioni sul posto.</div>
 </div>
 
 <script>/* Leaflet 1.9.4 (BSD-2, leafletjs.com) */
@@ -1316,7 +1316,7 @@ function renderCalibration(){
  $("recordList").querySelectorAll("[data-delete]").forEach(b=>b.addEventListener("click",()=>{observations=observations.filter(o=>o.id!==b.dataset.delete);persistObservations()}));
 }
 function escapeHtml(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
-function exportObservations(){const blob=new Blob([JSON.stringify({app:"Sicily Surf Forecast",version:1,exportedAt:new Date().toISOString(),observations},null,2)],{type:"application/json"}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="sicily-surf-osservazioni.json";a.click();URL.revokeObjectURL(url)}
+function exportObservations(){const blob=new Blob([JSON.stringify({app:"Mamà Surf",version:1,exportedAt:new Date().toISOString(),observations},null,2)],{type:"application/json"}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="sicily-surf-osservazioni.json";a.click();URL.revokeObjectURL(url)}
 function importObservations(e){const file=e.target.files?.[0];if(!file)return;const reader=new FileReader();reader.onload=()=>{try{const parsed=JSON.parse(reader.result),incoming=Array.isArray(parsed)?parsed:parsed.observations;if(!Array.isArray(incoming))throw new Error("Formato non valido");const ids=new Set(observations.map(o=>o.id));let added=0;for(const raw of incoming.slice(0,5000)){const o=cleanObs(raw);if(o&&!ids.has(o.id)){observations.push(o);ids.add(o.id);added++}}persistObservations();notify(`Importate ${added} nuove osservazioni. I duplicati e i record non validi sono stati ignorati.`)}catch(err){notify("Impossibile importare il file: "+err.message)}e.target.value=""};reader.readAsText(file)}
 
 
