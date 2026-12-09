@@ -715,7 +715,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
 html{-webkit-text-size-adjust:100%}body{-webkit-tap-highlight-color:transparent;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
 input,select,textarea{font-size:16px}button{touch-action:manipulation}
 
-.daypick{display:flex;gap:8px;align-items:center;margin-top:6px}.daypick input{flex:1;min-width:0}.daypick button{padding:10px 14px}
+.daypick{display:flex;gap:8px;align-items:center;margin-top:6px}.datefield{position:relative;flex:1;min-width:0}.daypick button{padding:10px 14px}
 .pill{display:inline-block;min-width:34px;text-align:center;padding:2px 8px;border-radius:999px;color:#0b1418;font-weight:800;font-size:12px}
 .bars{display:flex;gap:3px;height:112px;margin:6px 0 16px}.bar{flex:1;min-width:0;display:flex;flex-direction:column;padding:0 0 2px;border-radius:6px;cursor:pointer;height:100%}.bar .col{flex:1;position:relative}.bar i{position:absolute;left:0;right:0;bottom:0;border-radius:4px 4px 2px 2px;opacity:.95}.bar.night i{opacity:.35}.bar span{height:13px;font-size:9px;color:var(--muted);text-align:center}.bar.sel{outline:2px solid #fff;outline-offset:1px}.bar.best .col::before{content:"★";position:absolute;left:0;right:0;top:-2px;text-align:center;font-size:9px;color:#fde68a}.bar{position:relative}
 .linkbtn{background:none;border:0;padding:4px 0;color:var(--cyan);text-decoration:underline;font-size:12px;cursor:pointer;text-align:left}
@@ -748,11 +748,14 @@ input,select,textarea{font-size:16px}button{touch-action:manipulation}
 #wxSlider::-moz-range-track{height:10px;border-radius:6px;background:#2b4a60}#wxSlider::-moz-range-thumb{width:24px;height:24px;border-radius:50%;background:#5dd6d0;border:3px solid #0b1b2b}
 .wxlab{text-align:center;font-weight:700;font-size:15px;margin:2px 0 10px}.wxrow{display:flex;justify-content:center;gap:10px}.wxrow button{padding:9px 16px}
 
-.dayname{display:inline-flex;align-items:center;justify-content:center;min-width:48px;padding:10px 10px;border-radius:10px;background:var(--panel2);border:1px solid var(--line);color:var(--cyan);font-weight:800;font-size:15px}
 #mSlider::-webkit-slider-runnable-track{height:10px;border-radius:6px;background:#2b4a60}#mSlider::-webkit-slider-thumb{-webkit-appearance:none;width:30px;height:30px;margin-top:-10px;border-radius:50%;background:#5dd6d0;border:3px solid #0b1b2b;box-shadow:0 0 0 1px #5dd6d0}
 #mSlider::-moz-range-track{height:10px;border-radius:6px;background:#2b4a60}#mSlider::-moz-range-thumb{width:24px;height:24px;border-radius:50%;background:#5dd6d0;border:3px solid #0b1b2b}
 #mSlider:disabled{opacity:.5}
-@media(max-width:480px){.daypick{gap:6px}.daypick button{padding:10px 11px}.dayname{min-width:40px;padding:10px 6px;font-size:14px}.daypick input{padding-left:8px;padding-right:4px;font-size:15px}}
+@media(max-width:480px){.daypick{gap:6px}.daypick button{padding:10px 11px}}
+
+.datetext{display:flex;align-items:center;justify-content:space-between;gap:8px;background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:11px 13px;font-size:16px;font-weight:700;white-space:nowrap;overflow:hidden}.datetext::after{content:"📅";font-size:14px;opacity:.8}
+.datefield input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;margin:0;padding:0;border:0;font-size:16px}
+@media(max-width:480px){.datetext{padding:11px 10px;font-size:15px}}
 </style>
 </head>
 <body>
@@ -764,7 +767,7 @@ input,select,textarea{font-size:16px}button{touch-action:manipulation}
 
   <nav class="tabs"><button id="tabForecast" class="active" type="button">Previsioni</button><button id="tabCalibration" type="button">Calibrazione algoritmo</button></nav>
   <main id="forecastPage" class="page active">
-  <section class="planner"><label>Giorno da programmare<div class="daypick"><button type="button" id="dPrev" aria-label="Giorno precedente">◀</button><span class="dayname" id="dayName"></span><input id="forecastDate" type="date"><button type="button" id="dNext" aria-label="Giorno successivo">▶</button><button type="button" id="dToday">Oggi</button></div></label></section>
+  <section class="planner"><label>Giorno da programmare<div class="daypick"><button type="button" id="dPrev" aria-label="Giorno precedente">◀</button><div class="datefield"><div class="datetext" id="dateText"></div><input id="forecastDate" type="date" aria-label="Giorno da programmare"></div><button type="button" id="dNext" aria-label="Giorno successivo">▶</button><button type="button" id="dToday">Oggi</button></div></label></section>
   <section class="hero">
     <div>
       <div class="eyebrow">PROGRAMMAZIONE SURF · <span id="updated">CARICAMENTO…</span></div>
@@ -989,6 +992,7 @@ const suit=t=>!Number.isFinite(t)?"":t>=24?"costume o lycra":t>=21?"shorty 2 mm"
 function bestOf(s,date){let b=null;for(let h=0;h<24;h++){const f=feat(s,kOf(date,h));if(f&&f.sc!==null&&isDay(s,date,h)&&(!b||f.sc>b.sc))b={h,sc:f.sc}}return b}
 
 /* ===== Selezione unica: giorno, ora e spot guidano tutta la schermata ===== */
+const fmtDate=d=>dayName(d,{weekday:"short",day:"numeric",month:"short",year:"numeric"});
 const defHour=d=>d===rome().date?rome().hour:8;
 function setSel(p){
  if(p.spot){S.spot=p.spot;activeSpot=p.spot}
@@ -1000,7 +1004,7 @@ function renderAll(){toggleCam();renderHero();renderBars();renderWind();renderWx
 const setM=(id,v,u,n=1)=>{$(id).innerHTML=`${fmt(v,n)} <span class="unit">${u}</span>`};
 function renderHero(){
  const s=S.spot,k=curK(),f=feat(s,k),dl=dayName(S.date,{weekday:"long",day:"numeric",month:"long"}),hh=pad2(S.hour)+":00";
- $("spotName").textContent=s.name+" · "+dl;$("dayName").textContent=cap(dayName(S.date,{weekday:"short"}));$("metricsTitle").textContent="Condizioni previste · "+dl+" · "+hh;$("hoursTitle").textContent="Dettaglio orario · "+dl;
+ $("spotName").textContent=s.name+" · "+dl;$("dateText").textContent=fmtDate(S.date);$("metricsTitle").textContent="Condizioni previste · "+dl+" · "+hh;$("hoursTitle").textContent="Dettaglio orario · "+dl;
  $("hourSelectedTime").textContent=hh;$("hourSlider").value=S.hour;paintSlider();
  $("hourPrev").disabled=S.hour<=0;$("hourNext").disabled=S.hour>=23;$("weekTitle").textContent="Prossimi 7 giorni · "+s.name;
  if(!f){if(D.T.length)$("summary").textContent="Nessuna previsione per questo giorno e orario.";return}
@@ -1197,7 +1201,7 @@ function initUI(){
  const sel=$("spotSelect");spots.forEach(s=>{const o=document.createElement("option");o.value=s.id;o.textContent=s.name;sel.appendChild(o)});
  sel.onchange=()=>{const s=spots.find(x=>x.id===sel.value);setSel({spot:s});if(map)map.panTo([s.lat,s.lon])};
  $("refreshBtn").onclick=()=>loadAll();$("mapRetry").onclick=()=>loadAll();
- $("forecastDate").value=S.date;$("dayName").textContent=cap(dayName(S.date,{weekday:"short"}));$("forecastDate").onchange=e=>{if(e.target.value)setSel({date:e.target.value})};
+ $("forecastDate").value=S.date;$("dateText").textContent=fmtDate(S.date);$("forecastDate").addEventListener("click",e=>{try{e.target.showPicker&&e.target.showPicker()}catch{}});$("forecastDate").onchange=e=>{if(e.target.value)setSel({date:e.target.value})};
  const shift=n=>{const d=new Date(S.date+"T12:00:00");d.setDate(d.getDate()+n);setSel({date:d.toISOString().slice(0,10)})};
  $("dPrev").onclick=()=>shift(-1);$("dNext").onclick=()=>shift(1);$("dToday").onclick=()=>{const r=rome();setSel({date:r.date,hour:r.hour,auto:true})};$("hourNow").onclick=()=>setSel({hour:defHour(S.date),auto:true});
  $("hourPrev").onclick=()=>setSel({hour:S.hour-1});$("hourNext").onclick=()=>setSel({hour:S.hour+1});$("hourSlider").oninput=e=>setSel({hour:Number(e.target.value)});
