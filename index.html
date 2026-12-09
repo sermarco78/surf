@@ -703,12 +703,12 @@ svg.leaflet-image-layer.leaflet-interactive path {
     @media(max-width:440px){.formgrid{grid-template-columns:1fr 1fr}.statgrid{grid-template-columns:repeat(3,1fr)}.wrap{padding:14px 12px 32px}.top{align-items:flex-start}.topright{flex-direction:column;align-items:stretch}.hero{padding:19px}.day{grid-template-columns:1fr 1fr}.day span:nth-child(3),.day span:nth-child(4){display:none}}
   .mapwrap{position:relative}.flowcv{position:absolute;left:0;top:0;pointer-events:none}
 .maplegend{position:absolute;left:10px;right:10px;bottom:24px;z-index:1000;pointer-events:none;background:#101b20c7;border-radius:9px;padding:6px 8px}.maplegend i{display:block;height:6px;border-radius:4px}.maplegend div{display:flex;justify-content:space-between;font-size:10px;margin-top:3px}
-.mapbar{display:flex;align-items:center;gap:8px;margin-top:10px}.mapbar input{flex:1;padding:0;border:0;background:none;accent-color:var(--cyan)}.mapbar button{padding:8px 12px}#mTime{font-size:12px;min-width:112px;text-align:right}
+.mapbar{display:flex;align-items:center;gap:8px;margin-top:10px}.mapbar input{flex:1;padding:0;border:0;background:none;accent-color:var(--cyan)}.mapbar button{padding:8px 12px}
 .mapdays{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;margin-bottom:10px}.mapdays button{padding:7px 2px;font-size:11px;min-width:0}
 .seg{display:flex;gap:6px;flex-wrap:wrap}.maprow{display:flex;gap:12px;flex-wrap:wrap;justify-content:space-between;margin-top:10px}.seg button{padding:7px 12px;font-size:13px}.seg button.active,.mapdays button.active{background:var(--cyan);color:#062131;border-color:var(--cyan);font-weight:750}
 .bl{position:absolute;bottom:40px;left:50%;transform:translateX(-50%);white-space:nowrap;font:700 11px system-ui;color:#fff;background:#101b20dd;border-radius:4px;padding:2px 4px}
 #toast{position:fixed;left:50%;bottom:20px;transform:translate(-50%,30px);background:#10283a;border:1px solid var(--cyan);padding:10px 16px;border-radius:12px;opacity:0;transition:.25s;z-index:3000;pointer-events:none;max-width:90vw}#toast.show{opacity:1;transform:translate(-50%,0)}
-@media(max-width:700px){#map{height:400px}#mTime{min-width:86px}}
+@media(max-width:700px){#map{height:400px}}
 .pin{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);min-width:40px;padding:3px 7px;border-radius:999px;font:700 11px system-ui;color:#0b1418;border:2px solid #fff;text-align:center;box-shadow:0 1px 5px #000a;white-space:nowrap}
 .city{position:absolute;left:0;top:0;transform:translate(-50%,6px);white-space:nowrap;color:#b8c9d2;font:600 10px system-ui;text-shadow:0 1px 3px #000,0 0 4px #000;pointer-events:none}
 .leaflet-container{background:#0d1f2b}
@@ -747,6 +747,12 @@ input,select,textarea{font-size:16px}button{touch-action:manipulation}
 #wxSlider::-webkit-slider-runnable-track{height:10px;border-radius:6px;background:#2b4a60}#wxSlider::-webkit-slider-thumb{-webkit-appearance:none;width:30px;height:30px;margin-top:-10px;border-radius:50%;background:#5dd6d0;border:3px solid #0b1b2b;box-shadow:0 0 0 1px #5dd6d0}
 #wxSlider::-moz-range-track{height:10px;border-radius:6px;background:#2b4a60}#wxSlider::-moz-range-thumb{width:24px;height:24px;border-radius:50%;background:#5dd6d0;border:3px solid #0b1b2b}
 .wxlab{text-align:center;font-weight:700;font-size:15px;margin:2px 0 10px}.wxrow{display:flex;justify-content:center;gap:10px}.wxrow button{padding:9px 16px}
+
+.dayname{display:inline-flex;align-items:center;justify-content:center;min-width:48px;padding:10px 10px;border-radius:10px;background:var(--panel2);border:1px solid var(--line);color:var(--cyan);font-weight:800;font-size:15px}
+#mSlider::-webkit-slider-runnable-track{height:10px;border-radius:6px;background:#2b4a60}#mSlider::-webkit-slider-thumb{-webkit-appearance:none;width:30px;height:30px;margin-top:-10px;border-radius:50%;background:#5dd6d0;border:3px solid #0b1b2b;box-shadow:0 0 0 1px #5dd6d0}
+#mSlider::-moz-range-track{height:10px;border-radius:6px;background:#2b4a60}#mSlider::-moz-range-thumb{width:24px;height:24px;border-radius:50%;background:#5dd6d0;border:3px solid #0b1b2b}
+#mSlider:disabled{opacity:.5}
+@media(max-width:480px){.daypick{gap:6px}.daypick button{padding:10px 11px}.dayname{min-width:40px;padding:10px 6px;font-size:14px}.daypick input{padding-left:8px;padding-right:4px;font-size:15px}}
 </style>
 </head>
 <body>
@@ -758,7 +764,7 @@ input,select,textarea{font-size:16px}button{touch-action:manipulation}
 
   <nav class="tabs"><button id="tabForecast" class="active" type="button">Previsioni</button><button id="tabCalibration" type="button">Calibrazione algoritmo</button></nav>
   <main id="forecastPage" class="page active">
-  <section class="planner"><label>Giorno da programmare<div class="daypick"><button type="button" id="dPrev" aria-label="Giorno precedente">◀</button><input id="forecastDate" type="date"><button type="button" id="dNext" aria-label="Giorno successivo">▶</button><button type="button" id="dToday">Oggi</button></div></label></section>
+  <section class="planner"><label>Giorno da programmare<div class="daypick"><button type="button" id="dPrev" aria-label="Giorno precedente">◀</button><span class="dayname" id="dayName"></span><input id="forecastDate" type="date"><button type="button" id="dNext" aria-label="Giorno successivo">▶</button><button type="button" id="dToday">Oggi</button></div></label></section>
   <section class="hero">
     <div>
       <div class="eyebrow">PROGRAMMAZIONE SURF · <span id="updated">CARICAMENTO…</span></div>
@@ -796,7 +802,7 @@ input,select,textarea{font-size:16px}button{touch-action:manipulation}
       <div class="sectionhead"><h3>Sicilia · vento, onde e spot</h3><span class="sub" id="mapUpdated"></span></div>
       <div class="mapdays" id="mapDays"></div>
       <div class="mapwrap"><div id="map" role="region" aria-label="Mappa della Sicilia con vento, onde e spot"></div><div class="maplegend" id="mLegend"><small id="legendTitle"></small><i id="legendBar"></i><div id="legendTicks"></div><div class="lf" id="legendFlow"></div></div></div>
-      <div class="mapbar"><button id="mPrev" type="button" aria-label="Ora precedente" disabled>←</button><button id="mPlay" class="primary" type="button" disabled>▶ Play</button><button id="mNext" type="button" aria-label="Ora successiva" disabled>→</button><input id="mSlider" type="range" min="0" max="0" value="0" disabled aria-label="Ora della previsione"><span id="mTime"></span></div>
+      <div class="wxbar"><input id="mSlider" type="range" min="0" max="0" value="0" disabled aria-label="Ora della previsione"><div class="wxlab" id="mTime"></div><div class="wxrow"><button id="mPrev" type="button" aria-label="Ora precedente" disabled>←</button><button id="mPlay" class="primary" type="button" disabled>▶ Play</button><button id="mNext" type="button" aria-label="Ora successiva" disabled>→</button></div></div>
       <div class="maprow"><div class="seg" id="layerSeg"><button type="button" data-l="wave">Onde</button><button type="button" data-l="wind">Vento</button><button type="button" data-l="both" class="active">Entrambi</button></div><div class="seg" id="speedSeg"><button type="button" data-s=".5">½×</button><button type="button" data-s="1" class="active">1×</button><button type="button" data-s="2">2×</button><button type="button" data-s="4">4×</button></div></div>
       <div class="maprow"><div class="seg"><button type="button" id="zSpots">Zona spot</button><button type="button" id="zSicily">Tutta la Sicilia</button><button type="button" id="mapRetry">Ricarica</button><a class="btn" href="https://www.windy.com/38.05/13.9?waves,38.05,13.9,7" target="_blank" rel="noopener">Apri su Windy ↗</a></div></div>
       <p class="smallnote" id="mapStatus" role="status"></p>
@@ -994,7 +1000,7 @@ function renderAll(){toggleCam();renderHero();renderBars();renderWind();renderWx
 const setM=(id,v,u,n=1)=>{$(id).innerHTML=`${fmt(v,n)} <span class="unit">${u}</span>`};
 function renderHero(){
  const s=S.spot,k=curK(),f=feat(s,k),dl=dayName(S.date,{weekday:"long",day:"numeric",month:"long"}),hh=pad2(S.hour)+":00";
- $("spotName").textContent=s.name+" · "+dl;$("metricsTitle").textContent="Condizioni previste · "+dl+" · "+hh;$("hoursTitle").textContent="Dettaglio orario · "+dl;
+ $("spotName").textContent=s.name+" · "+dl;$("dayName").textContent=cap(dayName(S.date,{weekday:"short"}));$("metricsTitle").textContent="Condizioni previste · "+dl+" · "+hh;$("hoursTitle").textContent="Dettaglio orario · "+dl;
  $("hourSelectedTime").textContent=hh;$("hourSlider").value=S.hour;paintSlider();
  $("hourPrev").disabled=S.hour<=0;$("hourNext").disabled=S.hour>=23;$("weekTitle").textContent="Prossimi 7 giorni · "+s.name;
  if(!f){if(D.T.length)$("summary").textContent="Nessuna previsione per questo giorno e orario.";return}
@@ -1191,7 +1197,7 @@ function initUI(){
  const sel=$("spotSelect");spots.forEach(s=>{const o=document.createElement("option");o.value=s.id;o.textContent=s.name;sel.appendChild(o)});
  sel.onchange=()=>{const s=spots.find(x=>x.id===sel.value);setSel({spot:s});if(map)map.panTo([s.lat,s.lon])};
  $("refreshBtn").onclick=()=>loadAll();$("mapRetry").onclick=()=>loadAll();
- $("forecastDate").value=S.date;$("forecastDate").onchange=e=>{if(e.target.value)setSel({date:e.target.value})};
+ $("forecastDate").value=S.date;$("dayName").textContent=cap(dayName(S.date,{weekday:"short"}));$("forecastDate").onchange=e=>{if(e.target.value)setSel({date:e.target.value})};
  const shift=n=>{const d=new Date(S.date+"T12:00:00");d.setDate(d.getDate()+n);setSel({date:d.toISOString().slice(0,10)})};
  $("dPrev").onclick=()=>shift(-1);$("dNext").onclick=()=>shift(1);$("dToday").onclick=()=>{const r=rome();setSel({date:r.date,hour:r.hour,auto:true})};$("hourNow").onclick=()=>setSel({hour:defHour(S.date),auto:true});
  $("hourPrev").onclick=()=>setSel({hour:S.hour-1});$("hourNext").onclick=()=>setSel({hour:S.hour+1});$("hourSlider").oninput=e=>setSel({hour:Number(e.target.value)});
