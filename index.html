@@ -756,6 +756,8 @@ input,select,textarea{font-size:16px}button{touch-action:manipulation}
 .datetext{display:flex;align-items:center;justify-content:space-between;gap:8px;background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:11px 13px;font-size:16px;font-weight:700;white-space:nowrap;overflow:hidden}.datetext::after{content:"📅";font-size:14px;opacity:.8}
 .datefield input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;margin:0;padding:0;border:0;font-size:16px}
 @media(max-width:480px){.datetext{padding:11px 10px;font-size:15px}}
+
+section[hidden]{display:none!important}.tramonto{border-color:#8a6d2c;background:linear-gradient(180deg,#2c2512 0,var(--panel) 70%)}.tramonto .rk{border-color:#6b5a2a}.tramonto .rk-n{font-size:24px}
 </style>
 </head>
 <body>
@@ -779,7 +781,11 @@ input,select,textarea{font-size:16px}button{touch-action:manipulation}
 
   <section class="cam" id="webcamBox" hidden></section>
 
-  <section class="panel" style="margin-top:16px">
+  <section class="panel tramonto" id="sunsetPanel" style="margin-top:16px" hidden>
+      <div class="sectionhead"><h3>⭐ Mamà Tramonto</h3><span class="sub">Si surfa fino al tramonto · prossimi 3 giorni</span></div>
+      <div id="sunset" class="rank"></div>
+    </section>
+<section class="panel" style="margin-top:16px">
       <div class="sectionhead"><h3>Le tre migliori sessioni dei prossimi 3 giorni</h3><span class="sub">Ore di luce · finestre diverse</span></div>
       <div id="rank" class="rank"><div class="loading">Calcolo in corso…</div></div>
     </section>
@@ -1000,7 +1006,7 @@ function setSel(p){
  if(p.hour!==undefined){S.hour=Math.max(0,Math.min(23,p.hour));S.manual=!p.auto}
  $("spotSelect").value=S.spot.id;$("forecastDate").value=S.date;renderAll();
 }
-function renderAll(){toggleCam();renderHero();renderBars();renderWind();renderWx();renderWeek();renderRank();renderMap()}
+function renderAll(){toggleCam();renderHero();renderBars();renderWind();renderWx();renderWeek();renderSunset();renderRank();renderMap()}
 const setM=(id,v,u,n=1)=>{$(id).innerHTML=`${fmt(v,n)} <span class="unit">${u}</span>`};
 function renderHero(){
  const s=S.spot,k=curK(),f=feat(s,k),dl=dayName(S.date,{weekday:"long",day:"numeric",month:"long"}),hh=pad2(S.hour)+":00";
@@ -1046,6 +1052,21 @@ function sessions(){
  out.sort((x,y)=>y.sc-x.sc||x.b.k-y.b.k);const top=[],ov=(x,y)=>x.d===y.d&&x.from<y.to&&y.from<x.to;
  for(const x of out){if(top.some(t=>ov(t,x)))continue;x.alts=out.filter(y=>y!==x&&y.s!==x.s&&ov(x,y)&&y.sc>=x.sc-5&&!y.used).map(y=>y.s.short);out.forEach(y=>{if(y!==x&&ov(x,y))y.used=true});top.push(x);if(top.length===3)break}
  return top;
+}
+/* ===== Mamà Tramonto: sessioni surfabili al tramonto o subito prima (tutti gli spot, prossimi 3 giorni) ===== */
+function sunsets(){
+ const r=rome(),k0=Math.max(0,kOf(r.date,r.hour)),k1=Math.min(D.T.length,k0+72),out=[];
+ for(const s of spots){const by={};
+  for(let k=k0;k<k1;k++){const d=D.T[k].slice(0,10),h=+D.T[k].slice(11,13),u=sun(s,d);if(!u||!(h+1>u.set-1.5&&h<u.set))continue;const f=feat(s,k);if(f&&f.sc!==null&&f.sc>=50&&f.wave>=.5)(by[d]??=[]).push({k,h,f,u})}
+  for(const [d,a] of Object.entries(by)){const b=a.reduce((x,y)=>y.f.sc>x.f.sc?y:x),w=a.filter(x=>x.f.sc>=b.f.sc-6);out.push({s,d,from:w[0].h,to:w[w.length-1].h+1,b,sc:b.f.sc,u:b.u})}}
+ const days=[...new Set(out.map(x=>x.d))].sort(),res=[];
+ for(const d of days){const c=out.filter(x=>x.d===d).sort((x,y)=>y.sc-x.sc||x.b.k-y.b.k),t=c[0];t.alts=c.slice(1).filter(y=>y.sc>=t.sc-5).map(y=>y.s.short);res.push(t)}
+ return res.slice(0,3);
+}
+function renderSunset(){
+ const box=$("sunsetPanel");if(!D.T.length){box.hidden=true;return}
+ const list=sunsets();box.hidden=!list.length;if(!list.length)return;
+ $("sunset").innerHTML=list.map(x=>`<button type="button" class="rk" data-s="${x.s.id}" data-d="${x.d}" data-h="${x.b.h}"><div class="rk-n">🌅</div><div class="rk-b"><div class="rk-t"><b>${cap(dayName(x.d,{weekday:"short",day:"numeric",month:"short"}))} · ${pad2(x.from)}:00–${pad2(x.to)}:00</b><span>(${x.s.name})</span><span class="pill" style="background:${scColor(x.sc)}">${x.sc}</span></div><div class="rk-w">Tramonto alle ${x.u.setT}. ${why(x.s,x.b.f)}${x.alts&&x.alts.length?` Simile anche a ${x.alts.join(", ")}.`:""}</div></div></button>`).join("");
 }
 function renderRank(){
  if(!D.T.length)return;const top=sessions();
@@ -1215,7 +1236,7 @@ function initUI(){
  $("dayBars").onkeydown=e=>{if(e.key==="Enter"||e.key===" "){const b=e.target.closest("[data-h]");if(b){e.preventDefault();setSel({hour:Number(b.dataset.h)})}}};
  $("days").onclick=e=>{const b=e.target.closest("[data-d]");if(b)pick({date:b.dataset.d,hour:Number(b.dataset.h)})};
  const go=b=>pick({spot:spots.find(x=>x.id===b.dataset.s),date:b.dataset.d,hour:Number(b.dataset.h)});
- $("rank").onclick=e=>{const b=e.target.closest(".rk");if(b)go(b)};$("cmp").onclick=e=>{const b=e.target.closest(".cmp");if(b)pick({spot:spots.find(x=>x.id===b.dataset.s)})};
+ $("sunset").onclick=e=>{const b=e.target.closest(".rk");if(b)go(b)};$("rank").onclick=e=>{const b=e.target.closest(".rk");if(b)go(b)};$("cmp").onclick=e=>{const b=e.target.closest(".cmp");if(b)pick({spot:spots.find(x=>x.id===b.dataset.s)})};
  legend();$("mPlay").onclick=()=>play(!R.timer);$("mPrev").onclick=()=>stepK(-1);$("mNext").onclick=()=>stepK(1);
  $("mSlider").oninput=e=>{const t=D.T[Number(e.target.value)];if(t)setSel({date:t.slice(0,10),hour:+t.slice(11,13)})};
  seg("layerSeg","l",l=>{R.layer=l;legend();renderMap();startFlow()});seg("speedSeg","s",v=>{R.speed=Number(v);if(R.timer)play(true)});
