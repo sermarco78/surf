@@ -813,9 +813,9 @@ section[hidden]{display:none!important}.tramonto{border-color:#8a6d2c;background
       <div class="mapwrap"><div id="map" role="region" aria-label="Mappa della Sicilia con vento, onde e spot"></div><div class="maplegend" id="mLegend"><small id="legendTitle"></small><i id="legendBar"></i><div id="legendTicks"></div><div class="lf" id="legendFlow"></div></div></div>
       <div class="wxbar"><input id="mSlider" type="range" min="0" max="0" value="0" disabled aria-label="Ora della previsione"><div class="wxlab" id="mTime"></div><div class="wxrow"><button id="mPrev" type="button" aria-label="Ora precedente" disabled>←</button><button id="mPlay" class="primary" type="button" disabled>▶ Play</button><button id="mNext" type="button" aria-label="Ora successiva" disabled>→</button></div></div>
       <div class="maprow"><div class="seg" id="layerSeg"><button type="button" data-l="wave">Onde</button><button type="button" data-l="wind">Vento</button><button type="button" data-l="both" class="active">Entrambi</button></div><div class="seg" id="speedSeg"><button type="button" data-s=".5">½×</button><button type="button" data-s="1" class="active">1×</button><button type="button" data-s="2">2×</button><button type="button" data-s="4">4×</button></div></div>
-      <div class="maprow"><div class="seg"><button type="button" id="zSpots">Zona spot</button><button type="button" id="zSicily">Tutta la Sicilia</button><button type="button" id="mapRetry">Ricarica</button><a class="btn" href="https://www.windy.com/38.05/13.9?waves,38.05,13.9,7" target="_blank" rel="noopener">Apri su Windy ↗</a></div></div>
+      <div class="maprow"><div class="seg"><button type="button" id="zSpots">Zona spot</button><button type="button" id="zSicily">Tutta la Sicilia</button><button type="button" id="mapRetry">Ricarica</button><a class="btn" id="windyLink" href="https://www.windy.com/38.05/13.9?waves,38.05,13.9,7" target="_blank" rel="noopener">Apri su Windy ↗</a></div></div>
       <p class="smallnote" id="mapStatus" role="status"></p>
-      <p class="smallnote">Il colore è l'altezza delle onde (Onde / Entrambi) o la velocità del vento (Vento). Scie rosa = direzione delle onde, scie bianche = vento. I cerchi sono i nostri spot, colorati dall'indice 0–100 (rosso basso, arancio debole, giallo interessante, turchese buono). Previsioni di modello su una griglia di circa 40 km: vicino alla costa sono indicative. La mappa cambia con il giorno e l'ora scelti sopra.</p>
+      <p class="smallnote">Il colore è l'altezza delle onde (Onde / Entrambi) o la velocità del vento (Vento). Scie rosa = direzione delle onde, scie bianche = vento. I cerchi sono i nostri spot, colorati dall'indice 0–100 (rosso basso, arancio debole, giallo interessante, turchese buono). Previsioni di modello su una griglia di circa 40 km: vicino alla costa l'altezza a riva è una stima basata sull'esposizione di ciascuno spot.</p>
     </section>
     <section class="panel" id="wxPanel">
       <div class="sectionhead"><h3>Sicilia · meteo</h3><span class="sub" id="wxSub"></span></div>
@@ -830,7 +830,7 @@ section[hidden]{display:none!important}.tramonto{border-color:#8a6d2c;background
       <div class="hour-scrubber"><div class="scrub-head"><div><div class="scrub-hint">ORARIO DI RIFERIMENTO</div><div class="scrub-time" id="wTime">--:--</div></div><div class="hour-actions"><button type="button" id="wPrev" aria-label="Ora precedente">−</button><button type="button" id="wAuto" title="Ora attuale se è oggi, altrimenti 08:00">Auto</button><button type="button" id="wNext" aria-label="Ora successiva">+</button></div></div><input class="hour-range" id="wSlider" type="range" min="0" max="23" step="1" value="0" aria-label="Orario di riferimento del grafico del vento"><div class="range-labels"><span>00:00</span><span>Il grafico mostra da 8 ore prima a 8 ore dopo</span><span>23:00</span></div></div>
       <div class="windsum" id="windSum"></div>
       <div class="windchart" id="windChart"></div>
-      <div class="wleg"><span><i class="lg" style="background:#5dd6d0"></i>Vento medio</span><span><i class="lg dash"></i>Raffiche</span><span>➤ direzione verso cui soffia: <b style="color:#5eead4">di terra</b> · <b style="color:#ff8f8f">di mare</b> · <b style="color:#fde68a">laterale</b></span><span>Fascia scura = notte</span></div>
+      <div class="wleg"><span><i class="lg" style="background:#5dd6d0"></i>Vento medio</span><span><i class="lg dash"></i>Raffiche</span><span>➤ direzione verso cui soffia</span><span>Fascia scura = notte</span></div>
       <div class="wtable" id="windTable"></div>
     </section>
   </div>
@@ -893,11 +893,16 @@ section[hidden]{display:none!important}.tramonto{border-color:#8a6d2c;background
 </script>
 <script>/* ===== Spot, stato e utilità ===== */
 const spots=[
- {id:"isola",name:"Isola delle Femmine",short:"Isola",lat:38.197,lon:13.247,exposure:315,lab:[-32,-68]},
- {id:"mondello",name:"Mondello",short:"Mondello",lat:38.198,lon:13.327,exposure:330,lab:[14,-34]},
- {id:"magaggiari",name:"Magaggiari (Cinisi)",short:"Magaggiari",lat:38.157,lon:13.101,exposure:310,lab:[-92,-40]},
- {id:"balestrate",name:"Balestrate",short:"Balestrate",lat:38.052,lon:13.004,exposure:300,lab:[-84,-2]},
- {id:"cefalu",name:"Cefalù",short:"Cefalù",lat:38.038,lon:14.022,exposure:350,lab:[14,-34]}
+ {id:"isola",name:"Isola delle Femmine",short:"Isola",lat:38.197,lon:13.247,exposure:320,swellWindow:[285,20],shoreAngle:320,swellGain:1.05,minWave:.45,bottom:"roccia/reef",lab:[-12,-66]},
+ {id:"mondello",name:"Mondello",short:"Mondello",lat:38.198,lon:13.327,exposure:35,swellWindow:[345,75],shoreAngle:45,swellGain:.88,minWave:.55,bottom:"sabbia",lab:[14,-44]},
+ {id:"magaggiari",name:"Magaggiari (Cinisi)",short:"Magaggiari",lat:38.157,lon:13.101,exposure:310,swellWindow:[275,355],shoreAngle:305,swellGain:1.02,minWave:.45,bottom:"sabbia/misto",lab:[-96,-48]},
+ {id:"balestrate",name:"Balestrate",short:"Balestrate",lat:38.052,lon:13.004,exposure:315,swellWindow:[285,355],shoreAngle:320,swellGain:.92,minWave:.5,bottom:"sabbia",lab:[-88,-16]},
+ {id:"sanvito",name:"San Vito Lo Capo",short:"San Vito",lat:38.181,lon:12.734,exposure:335,swellWindow:[285,45],shoreAngle:345,swellGain:1.08,minWave:.45,bottom:"sabbia/reef",lab:[-76,-56]},
+ {id:"trapani",name:"Trapani · Lido Paradiso",short:"Trapani",lat:38.027,lon:12.515,exposure:295,swellWindow:[245,345],shoreAngle:295,swellGain:1.1,minWave:.45,bottom:"misto/reef",lab:[-86,-22]},
+ {id:"marsala",name:"Marsala · Signorino",short:"Marsala",lat:37.752,lon:12.467,exposure:255,swellWindow:[205,315],shoreAngle:255,swellGain:1.05,minWave:.45,bottom:"sabbia/reef",lab:[-86,-12]},
+ {id:"mazara",name:"Mazara del Vallo · Tonnarella",short:"Mazara",lat:37.658,lon:12.565,exposure:225,swellWindow:[175,285],shoreAngle:225,swellGain:1.06,minWave:.45,bottom:"sabbia",lab:[-82,12]},
+ {id:"menfi",name:"Menfi · Porto Palo",short:"Menfi",lat:37.576,lon:12.905,exposure:210,swellWindow:[160,265],shoreAngle:210,swellGain:1.04,minWave:.45,bottom:"sabbia/point",lab:[-52,18]},
+ {id:"cefalu",name:"Cefalù",short:"Cefalù",lat:38.038,lon:14.022,exposure:355,swellWindow:[310,45],shoreAngle:355,swellGain:.95,minWave:.5,bottom:"sabbia/misto",lab:[14,-34]}
 ];
 const $=id=>document.getElementById(id);
 const pad2=n=>String(n).padStart(2,"0");
@@ -926,14 +931,36 @@ function cleanObs(o){
  return{id:String(o.id||"").slice(0,64)||(crypto.randomUUID?crypto.randomUUID():String(Date.now())+Math.random()),surfer:String(o.surfer||"").slice(0,40),spotId:o.spotId,date:String(o.date||"").slice(0,16),quality:q,...f(o),notes:String(o.notes||"").slice(0,500),fc:o.fc&&typeof o.fc==="object"?f(o.fc):null};
 }
 // Calibrazione: usa la previsione registrata con l'osservazione (se c'è), così confronta modello con modello; i campi mancanti (es. raffiche) non escludono il record.
+function inArc(dir,win){
+ if(!win||win.length<2)return true;
+ const d=deg(dir),a=deg(win[0]),b=deg(win[1]);
+ return a<=b?(d>=a&&d<=b):(d>=a||d<=b);
+}
+function arcDistance(dir,win){
+ if(inArc(dir,win))return 0;
+ return Math.min(angleDiff(dir,win[0]),angleDiff(dir,win[1]));
+}
+function coastalWave(wave,swellDir,spot){
+ if(!Number.isFinite(wave))return NaN;
+ const gain=spot.swellGain||1;
+ const openFactor=!Number.isFinite(swellDir)?1:inArc(swellDir,spot.swellWindow)?1:Math.max(.35,1-arcDistance(swellDir,spot.swellWindow)/110);
+ return +(wave*gain*openFactor).toFixed(2);
+}
 function calibratedScore(base,f,spot){
  if(base===null||!f)return base;
- const K=["wave","period","swellDir","wind","windDir","gust"],S={wave:.8,period:4,swellDir:70,wind:8,windDir:90,gust:10},ang={swellDir:1,windDir:1},near=[];
- for(const o of observations){if(o.spotId!==spot.id)continue;const v=o.fc&&Number.isFinite(o.fc.wave)?o.fc:o;let s=0,n=0;for(const k of K){const a=v[k],b=f[k];if(!Number.isFinite(a)||!Number.isFinite(b))continue;s+=((ang[k]?angleDiff(a,b):a-b)/S[k])**2;n++}if(n>=3)near.push({q:o.quality,d:Math.sqrt(s*K.length/n)})}
+ // Calibrazione pesata su direzione swell/vento, periodo e altezza
+ const K=["wave","period","swellDir","wind","windDir","gust"],S={wave:.55,period:3,swellDir:45,wind:6,windDir:60,gust:9},W={wave:1.3,period:1.1,swellDir:1.5,wind:1.2,windDir:1.4,gust:.7},ang={swellDir:1,windDir:1},near=[];
+ for(const o of observations){
+  if(o.spotId!==spot.id)continue;
+  const v=o.fc&&Number.isFinite(o.fc.wave)?o.fc:o;
+  let s=0,wtSum=0,n=0;
+  for(const k of K){const a=v[k],b=f[k];if(!Number.isFinite(a)||!Number.isFinite(b))continue;s+=W[k]*(((ang[k]?angleDiff(a,b):a-b)/S[k])**2);wtSum+=W[k];n++}
+  if(n>=3)near.push({q:o.quality,d:Math.sqrt(s*K.length/wtSum)});
+ }
  if(near.length<5)return base;
  near.sort((a,b)=>a.d-b.d);let sum=0,w=0;for(const {q,d} of near.slice(0,12)){const wt=Math.exp(-d*d/2);sum+=(q-1)/4*100*wt;w+=wt}
  if(w<1e-3)return base;
- const blend=Math.min(.55,near.length/(near.length+12));return Math.round(base*(1-blend)+sum/w*blend);
+ const blend=Math.min(.6,near.length/(near.length+10));return Math.round(base*(1-blend)+sum/w*blend);
 }
 
 function notify(msg){let n=$("toast");if(!n){n=document.createElement("div");n.id="toast";n.setAttribute("role","status");document.body.appendChild(n)}n.textContent=msg;n.classList.add("show");clearTimeout(notify.t);notify.t=setTimeout(()=>n.classList.remove("show"),4200)}
@@ -944,19 +971,39 @@ function angleDiff(a,b){return Math.abs(((a-b+540)%360)-180)}
 function scoreSurf(wave,period,swellDir,wind,windDir,gust,spot){
  if(![wave,period,swellDir,wind,windDir].every(Number.isFinite))return null;
  if(!Number.isFinite(gust))gust=wind;
- // Euristica iniziale: non sostituisce la calibrazione specifica del break.
- let h=wave<.3?0:wave<.6?(wave-.3)/.3*45:wave<1?45+(wave-.6)/.4*35:wave<1.8?80+(wave-1)/.8*20:wave<2.5?100-(wave-1.8)/.7*30:wave<3.5?70-(wave-2.5)*30:30;
- let p=period<4?20:period<6?45:period<8?70:period<=12?90:period<=15?75:50;
+ // Scala stimata per il Mediterraneo (valori iniziali da affinare con le osservazioni):
+ // 1) Altezza efficace stimata vicino alla costa (riparo promontori + shoaling)
+ const effWave=coastalWave(wave,swellDir,spot);
+ const minW=spot.minWave||.45;
+ let h=effWave<.25?0:effWave<minW?(effWave-.25)/(minW-.25)*38:effWave<.85?38+(effWave-minW)/(.85-minW)*42:effWave<1.55?80+(effWave-.85)/.7*20:effWave<2.2?100-(effWave-1.55)/.65*28:effWave<3.0?72-(effWave-2.2)/.8*37:25;
+
+ // 2) Curva periodo mediterranea: anche 6-8 s possono essere molto divertenti se ordinati
+ let p=period<4?15:period<5.2?42:period<6.5?66:period<8?84:period<=11.5?96:period<=14?85:65;
+
+ // 3) Finestra di esposizione reale dello spot (esclude settori coperti da capi/isole)
  const swellDiff=angleDiff(swellDir,spot.exposure);
- let d=swellDiff<35?100:swellDiff<65?75:swellDiff<95?45:20;
- const windDiff=angleDiff(windDir,spot.exposure);
- // Vento offshore approssimato: provenienza opposta alla direzione verso cui guarda la costa.
- const offshoreDiff=angleDiff(windDir,(spot.exposure+180)%360);
- let w=wind<=5?95:wind<=10?80:wind<=15?60:wind<=20?35:10;
- if(offshoreDiff<45)w=Math.min(100,w+12);
- else if(windDiff<45)w=Math.max(0,w-25);
- let g=gust<=wind+5?100:gust<=wind+10?75:45;
- let total=Math.round(h*.25+p*.22+d*.23+w*.22+g*.08);
+ const outArc=arcDistance(swellDir,spot.swellWindow);
+ let d=outArc>0?50:(swellDiff<25?100:swellDiff<45?86:swellDiff<70?68:55);
+
+ // 4) Vento rispetto all'orientamento reale della riva (shoreAngle)
+ const shore=spot.shoreAngle??spot.exposure;
+ const onshoreDiff=angleDiff(windDir,shore);
+ const offshoreDiff=angleDiff(windDir,(shore+180)%360);
+ let w=wind<=4?96:wind<=8?85:wind<=13?68:wind<=18?44:wind<=24?20:6;
+ if(offshoreDiff<45){
+  // Vento di terra pulisce anche onde con periodo corto (6-7 s)
+  w=wind<=16?Math.min(100,w+16):Math.max(0,w-6);
+  if(period>=5.5&&period<8)p=Math.min(100,p+8);
+ }else if(onshoreDiff<50){
+  // Vento di mare increspa rapidamente nel Mediterraneo
+  w=Math.max(0,w-(wind<=8?14:28));
+ }else{
+  // Vento laterale (sideshore): penalità leggera se moderato
+  if(wind>10)w=Math.max(0,w-10);
+ }
+
+ let g=gust<=wind+4?100:gust<=wind+8?78:gust<=wind+13?52:30;
+ let total=Math.round(h*.27+p*.20+d*.18+w*.28+g*.07);
  return Math.max(0,Math.min(100,total));
 }
 function labelScore(s){if(s===null)return ["Dati insufficienti","—"];if(s<30)return["Poco favorevole","low"];if(s<50)return["Condizioni deboli","low"];if(s<75)return["Possibili condizioni interessanti","mid"];return["Potenzialmente buono","good"]}
@@ -993,7 +1040,7 @@ function forecastAt(spotId,date){const s=spots.find(x=>x.id===spotId);if(!s||!da
 function localDateTime(){return rome().stamp}
 function sun(s,date){const d=D.SP[s.id]?.daily;if(!d)return null;const i=d.time.indexOf(date);if(i<0)return null;const hm=t=>+t.slice(11,13)+ +t.slice(14,16)/60;return{rise:hm(d.sunrise[i]),set:hm(d.sunset[i]),riseT:d.sunrise[i].slice(11,16),setT:d.sunset[i].slice(11,16)}}
 function isDay(s,date,h){const u=sun(s,date);return !u||(h+1>u.rise&&h<u.set)}
-function windType(s,wd){if(!Number.isFinite(wd))return"";return angleDiff(wd,(s.exposure+180)%360)<50?"di terra":angleDiff(wd,s.exposure)<50?"di mare":"laterale"}
+function windType(s,wd){if(!Number.isFinite(wd))return"";const sh=s.shoreAngle??s.exposure;return angleDiff(wd,(sh+180)%360)<50?"di terra":angleDiff(wd,sh)<50?"di mare":"laterale"}
 const suit=t=>!Number.isFinite(t)?"":t>=24?"costume o lycra":t>=21?"shorty 2 mm":t>=18?"muta 3/2 mm":t>=15?"muta 4/3 mm":"muta 5/4 mm con cappuccio";
 function bestOf(s,date){let b=null;for(let h=0;h<24;h++){const f=feat(s,kOf(date,h));if(f&&f.sc!==null&&isDay(s,date,h)&&(!b||f.sc>b.sc))b={h,sc:f.sc}}return b}
 
@@ -1006,7 +1053,7 @@ function setSel(p){
  if(p.hour!==undefined){S.hour=Math.max(0,Math.min(23,p.hour));S.manual=!p.auto}
  $("spotSelect").value=S.spot.id;$("forecastDate").value=S.date;renderAll();
 }
-function renderAll(){toggleCam();renderHero();renderBars();renderWind();renderWx();renderWeek();renderSunset();renderRank();renderMap()}
+function renderAll(){toggleCam();const wl=$("windyLink");if(wl)wl.href=`https://www.windy.com/${S.spot.lat}/${S.spot.lon}?waves,${S.spot.lat},${S.spot.lon},9`;renderHero();renderBars();renderWind();renderWx();renderWeek();renderSunset();renderRank();renderMap()}
 const setM=(id,v,u,n=1)=>{$(id).innerHTML=`${fmt(v,n)} <span class="unit">${u}</span>`};
 function renderHero(){
  const s=S.spot,k=curK(),f=feat(s,k),dl=dayName(S.date,{weekday:"long",day:"numeric",month:"long"}),hh=pad2(S.hour)+":00";
@@ -1017,11 +1064,11 @@ function renderHero(){
  const u=sun(s,S.date),wt=windType(s,f.windDir);
  paintStatus(f.sc);$("confidence").textContent="Stima indicativa · previsione modellistica, non misurazione di boa";
  $("updated").textContent="AGGIORNATO "+pad2(new Date(D.at).getHours())+":"+pad2(new Date(D.at).getMinutes());
- $("summary").textContent=`Alle ${hh}: onde ${fmt(f.wave)} m, periodo ${fmt(f.period,0)} s, swell da ${compass(f.swellDir||0)}. Vento ${fmt(f.wind)} nodi da ${compass(f.windDir||0)} (${windName(f.windDir||0)}${wt?", "+wt:""}), raffiche ${fmt(f.gust)} nodi.`;
+ const cw=coastalWave(f.wave,f.swellDir,s),inWin=inArc(f.swellDir||0,s.swellWindow);$("summary").textContent=`Alle ${hh}: onde al largo ${fmt(f.wave)} m (stima riva ~${fmt(cw)} m, ${s.bottom}), periodo ${fmt(f.period,0)} s da ${compass(f.swellDir||0)}${inWin?"":" (swell parzialmente schermato)"}. Vento ${fmt(f.wind)} nodi da ${compass(f.windDir||0)} (${windName(f.windDir||0)}), raffiche ${fmt(f.gust)} nodi.`;
  setM("wave",f.wave,"m");setM("period",f.period,"s",0);setM("wind",f.wind,"kn");$("windDirTxt").textContent=Number.isFinite(f.windDir)?`da ${compass(f.windDir)} ${Math.round(deg(f.windDir))}° · ${windName(f.windDir)}`:"";$("direction").textContent=Number.isFinite(f.swellDir)?compass(f.swellDir):"—";setM("water",f.sst,"°C");setM("air",f.air,"°C");setM("gust",f.gust,"kn");setM("windwave",f.windWave,"m");
  $("sunNote").textContent=(u?`Alba ${u.riseT} · Tramonto ${u.setT}. `:"")+(Number.isFinite(f.sst)?`Acqua a ${fmt(f.sst,0)} °C: ${suit(f.sst)} (indicativo).`:"");
  $("hourWave").textContent=fmt(f.wave)+" m";$("hourPeriod").textContent=fmt(f.period,0)+" s";$("hourSwell").textContent=compass(f.swellDir??0);$("hourSwellH").textContent=fmt(f.swellH)+" m";
- $("hourWind").textContent=fmt(f.wind,0)+" kn "+compass(f.windDir??0);$("hourWindDir").textContent=Number.isFinite(f.windDir)?windName(f.windDir)+(wt?" · "+wt:""):"—";$("hourGust").textContent=fmt(f.gust,0)+" kn";
+ $("hourWind").textContent=fmt(f.wind,0)+" kn "+compass(f.windDir??0);$("hourWindDir").textContent=Number.isFinite(f.windDir)?windName(f.windDir):"—";$("hourGust").textContent=fmt(f.gust,0)+" kn";
  $("hourRain").textContent=Number.isFinite(f.rain)?Math.round(f.rain)+" %":"—";$("hourCloud").textContent=Number.isFinite(f.cloud)?Math.round(f.cloud)+" %":"—";
  $("hourScore").textContent=f.sc===null?"—":f.sc+"/100";
  const b=bestOf(s,S.date);$("hourBestHint").textContent=b?`Ora migliore di questo giorno: ${pad2(b.h)}:00 · indice ${b.sc}/100`:"";$("hourBestHint").dataset.h=b?b.h:"";
@@ -1041,9 +1088,9 @@ function renderWeek(){
   return `<button type="button" class="wk${d===S.date?" sel":""}" data-d="${d}" data-h="${best?best.h:8}"><b>${d===S.today?"Oggi":dayName(d,{weekday:"short"})+" "+Number(d.slice(8))}</b><span class="pill" style="background:${scColor(best?best.sc:null)}">${best?best.sc:"—"}</span><span>Onde max ${fmt(mx)} m</span><span class="muted">Vento ${n?fmt(ws/n,0):"—"} kn</span><span class="muted">Meglio ${best?pad2(best.h)+":00":"—"}</span></button>`}).join("");
 }
 function why(s,f){
- const sz=f.wave<.4?"onde molto piccole":f.wave<.8?"onde piccole":f.wave<1.5?"onde di taglia buona":f.wave<2.2?"onde sostenute":"mare grosso",pe=f.period>=9?"periodo lungo e ordinato":f.period>=6.5?"periodo discreto":"periodo corto, onda mossa",sd=angleDiff(f.swellDir,s.exposure),sw=sd<35?"swell in pieno":sd<65?"swell ben esposto":sd<95?"swell obliquo":"swell poco esposto",wt=windType(s,f.windDir);
- const wv=f.wind<=4?"vento quasi assente, mare liscio":`vento ${f.wind<=10?"debole":f.wind<=16?"moderato":"forte"} ${wt==="di terra"?"di terra, che pulisce l'onda":wt==="di mare"?"di mare, che increspa":"laterale"} (${fmt(f.wind,0)} kn da ${compass(f.windDir)}, ${windName(f.windDir)})`;
- return `${cap(sz)} (${fmt(f.wave)} m, ${fmt(f.period,0)} s), ${pe}, ${sw} da ${compass(f.swellDir)}; ${wv}.`;
+ const cw=coastalWave(f.wave,f.swellDir,s),sz=cw<.45?"onde molto piccole":cw<.85?"onde piccole ma surfabili":cw<1.5?"onde di taglia ideale":cw<2.1?"onde sostenute":"mare grosso",pe=f.period>=8.5?"periodo lungo e ordinato":f.period>=6?"periodo mediterraneo discreto":"periodo corto, onda ravvicinata",sd=angleDiff(f.swellDir,s.exposure),open=inArc(f.swellDir,s.swellWindow),sw=!open?"swell schermato dalla costa":sd<30?"swell in pieno":sd<55?"swell ben esposto":"swell obliquo",wt=windType(s,f.windDir);
+ const wv=f.wind<=4?"vento quasi assente, mare liscio":`vento ${f.wind<=9?"debole":f.wind<=15?"moderato":"forte"} (${fmt(f.wind,0)} kn da ${compass(f.windDir)}, ${windName(f.windDir)})`;
+ return `${cap(sz)} (~${fmt(cw)} m a riva / ${fmt(f.wave)} m largo, ${fmt(f.period,0)} s), ${pe}, ${sw} da ${compass(f.swellDir)}; ${wv}.`;
 }
 function sessions(){
  const r=rome(),k0=Math.max(0,kOf(r.date,r.hour)),k1=Math.min(D.T.length,k0+72),out=[];
@@ -1100,19 +1147,19 @@ function renderWind(){
  g+=`<path d="${line("g")}" fill="none" stroke="#f2bd66" stroke-width="2" stroke-dasharray="5 4"/><path d="${line("w")}" fill="none" stroke="#5dd6d0" stroke-width="3" stroke-linejoin="round"/>`;
  g+=`<line x1="${X(8)}" x2="${X(8)}" y1="${T-6}" y2="${T+ph}" stroke="#fff" stroke-width="1.5" stroke-dasharray="3 3"/>`;
  pts.forEach((p,n)=>{
-  if(Number.isFinite(p.dir)){const tp=windType(s,p.dir);g+=`<g transform="translate(${X(n).toFixed(1)},14) rotate(${(p.dir+180)%360})"><path d="M0,-8L5.5,6L0,3L-5.5,6Z" fill="${wCol(tp)}"/></g>`}
+  if(Number.isFinite(p.dir)){const tp=windType(s,p.dir);g+=`<g transform="translate(${X(n).toFixed(1)},14) rotate(${(p.dir+180)%360})"><path d="M0,-8L5.5,6L0,3L-5.5,6Z" fill="#9cc4d8"/></g>`}
   if(Number.isFinite(p.w)){g+=`<circle cx="${X(n).toFixed(1)}" cy="${Y(p.w).toFixed(1)}" r="${n===8?5.5:3}" fill="${n===8?"#fff":"#5dd6d0"}" stroke="#0b1b2b" stroke-width="1.5"/>`;if(n%step===0||n===8)g+=`<text x="${X(n).toFixed(1)}" y="${(Y(p.w)-9).toFixed(1)}" text-anchor="middle" font-size="10" font-weight="${n===8?800:500}" fill="${n===8?"#fff":"#cfe3ee"}">${Math.round(p.w)}</text>`}
   if(p.t&&(n%step===0||n===8))g+=`<text x="${X(n).toFixed(1)}" y="${H-9}" text-anchor="middle" font-size="10" font-weight="${n===8?800:400}" fill="${n===8?"#fff":"#9bb2c1"}">${p.t.slice(11,13)}</text>`;
   g+=`<rect data-k="${p.i}" x="${(X(n)-pw/32).toFixed(1)}" y="0" width="${(pw/16).toFixed(1)}" height="${H}" fill="transparent" style="cursor:pointer"/>`});
  box.innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Andamento del vento da 8 ore prima a 8 ore dopo le ${hh}">${g}</svg>`;
  // riepilogo
  const ok=pts.filter(p=>p.ok&&Number.isFinite(p.w)),cur=pts[8];let sum="";
- if(cur&&cur.ok&&Number.isFinite(cur.w)){const tp=windType(s,cur.dir),bf=beaufort(cur.w);sum=`Alle <b>${hh}</b>: <b>${fmt(cur.w,0)} kn</b> (raffiche ${fmt(cur.g,0)}) da <b>${compass(cur.dir)} ${Math.round(deg(cur.dir))}°</b>, <b>${windName(cur.dir)}</b>${tp?", vento "+tp:""}. Forza ${bf.n} Beaufort: ${bf.t}.`}
+ if(cur&&cur.ok&&Number.isFinite(cur.w)){const tp=windType(s,cur.dir),bf=beaufort(cur.w);sum=`Alle <b>${hh}</b>: <b>${fmt(cur.w,0)} kn</b> (raffiche ${fmt(cur.g,0)}) da <b>${compass(cur.dir)} ${Math.round(deg(cur.dir))}°</b>, <b>${windName(cur.dir)}</b>. Forza ${bf.n} Beaufort: ${bf.t}.`}
  if(ok.length>1){const a=ok[0],z=ok[ok.length-1],pk=ok.reduce((x,y)=>y.w>x.w?y:x),mn=ok.reduce((x,y)=>y.w<x.w?y:x),gm=Math.max(...ok.map(p=>p.g).filter(Number.isFinite)),df=z.w-a.w,tr=Math.abs(df)<2?"stabile":df>0?"in aumento":"in calo",turn=angleDiff(a.dir,z.dir)>=45?` La direzione gira da ${compass(a.dir)} (${windName(a.dir)}) a ${compass(z.dir)} (${windName(z.dir)}).`:` La direzione resta più o meno la stessa.`;
   sum+=` Nella finestra il vento varia da ${fmt(mn.w,0)} a ${fmt(pk.w,0)} kn (picco alle ${pk.t.slice(11,16)}${Number.isFinite(gm)?`, raffica massima ${fmt(gm,0)} kn`:""}), tendenza ${tr}.${turn}`}
  $("windSum").innerHTML=sum||"Dati del vento non disponibili.";
- const rows=pts.filter(p=>p.ok).map(p=>{const tp=windType(s,p.dir);return `<tr data-k="${p.i}"${p.i===k?' class="sel"':""}><td>${p.t.slice(0,10)!==S.date?dayName(p.t.slice(0,10),{weekday:"short"})+" ":""}${p.t.slice(11,16)}</td><td>${fmt(p.w,0)}</td><td>${fmt(p.g,0)}</td><td>${compass(p.dir)} ${Math.round(deg(p.dir))}°</td><td>${windName(p.dir)}</td><td style="color:${wCol(tp)}">${tp}</td></tr>`}).join("");
- const tb=$("windTable");tb.innerHTML=`<table><thead><tr><th>Ora</th><th>Vento kn</th><th>Raffica kn</th><th>Direzione</th><th>Nome</th><th>Tipo</th></tr></thead><tbody>${rows}</tbody></table>`;
+ const rows=pts.filter(p=>p.ok).map(p=>{const tp=windType(s,p.dir);return `<tr data-k="${p.i}"${p.i===k?' class="sel"':""}><td>${p.t.slice(0,10)!==S.date?dayName(p.t.slice(0,10),{weekday:"short"})+" ":""}${p.t.slice(11,16)}</td><td>${fmt(p.w,0)}</td><td>${fmt(p.g,0)}</td><td>${compass(p.dir)} ${Math.round(deg(p.dir))}°</td><td>${windName(p.dir)}</td></tr>`}).join("");
+ const tb=$("windTable");tb.innerHTML=`<table><thead><tr><th>Ora</th><th>Vento kn</th><th>Raffica kn</th><th>Direzione</th><th>Nome</th></tr></thead><tbody>${rows}</tbody></table>`;
  const sel=tb.querySelector("tr.sel");if(sel)tb.scrollTop=Math.max(0,sel.offsetTop-tb.clientHeight/2);
 }
 
@@ -1151,7 +1198,7 @@ function prepRaster(){
  surfCv=document.createElement("canvas");surfCv.width=MW;surfCv.height=MH;surfCtx=surfCv.getContext("2d");
 }
 function drawSurface(){
- if(!RW)prepRaster();const kind=R.layer==="wind"?"wind":"wave",a=nodeVals(kind,curK()).s,max=kind==="wind"?32:3,L=LUT[kind],im=surfCtx.createImageData(MW,MH),d=im.data,n=MW*MH;
+ if(!RW)prepRaster();const kind=R.layer==="wind"?"wind":"wave",a=nodeVals(kind,curK()).s,max=kind==="wind"?25:2.4,L=LUT[kind],im=surfCtx.createImageData(MW,MH),d=im.data,n=MW*MH;
  for(let q=0;q<n;q++){const p=RW.p[q],fx=RW.fx[q],fy=RW.fy[q],v=(a[p]*(1-fx)+a[p+1]*fx)*(1-fy)+(a[p+11]*(1-fx)+a[p+12]*fx)*fy,l=Math.max(0,Math.min(255,(v/max*255)|0))*3,o=q*4;d[o]=L[l];d[o+1]=L[l+1];d[o+2]=L[l+2];d[o+3]=255}
  surfCtx.putImageData(im,0,0);const url=surfCv.toDataURL("image/jpeg",.92);
  if(surface)surface.setUrl(url);else surface=L_.imageOverlay(url,EXT,{pane:"surface",interactive:false}).addTo(map);
@@ -1187,9 +1234,9 @@ function tick(now){
   ctx.strokeStyle=g;ctx.lineWidth=p.kind==="wind"?1.5:2.4;ctx.lineCap="round";ctx.beginPath();p.t.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));ctx.stroke()});
 }
 function pinIcon(s){const f=feat(s,curK()),c=scColor(f?f.sc:null);return L_.divIcon({className:"",iconSize:[0,0],html:`<div class="sp${s.id===S.spot.id?" sel":""}" style="--c:${c}"><i class="dot"></i><div class="pl" style="left:${s.lab[0]}px;top:${s.lab[1]}px"><b>${s.short}</b><span>${f&&Number.isFinite(f.wave)?fmt(f.wave)+" m":"—"}</span></div></div>`})}
-function popupFor(s){const f=feat(s,curK()),d=document.createElement("div");d.innerHTML=`<b>${s.name}</b><br>`+(f?`Onde ${fmt(f.wave)} m · ${fmt(f.period,0)} s · swell da ${compass(f.swellDir||0)}<br>Vento ${fmt(f.wind,0)} kn da ${compass(f.windDir||0)} (${windType(s,f.windDir)})<br>Indice ${f.sc??"—"}/100`:"Previsione non disponibile");const b=document.createElement("button");b.type="button";b.textContent="Apri spot";b.style.marginTop="8px";b.onclick=()=>{map.closePopup();setSel({spot:s});$("spotName").scrollIntoView({behavior:"smooth",block:"start"})};d.appendChild(b);return d}
+function popupFor(s){const f=feat(s,curK()),d=document.createElement("div");d.innerHTML=`<b>${s.name}</b><br>`+(f?`Onde largo ${fmt(f.wave)} m (~${fmt(coastalWave(f.wave,f.swellDir,s))} m riva) · ${fmt(f.period,0)} s · swell da ${compass(f.swellDir||0)}<br>Vento ${fmt(f.wind,0)} kn da ${compass(f.windDir||0)} (${windName(f.windDir||0)})<br>Indice ${f.sc??"—"}/100`:"Previsione non disponibile");const b=document.createElement("button");b.type="button";b.textContent="Apri spot";b.style.marginTop="8px";b.onclick=()=>{map.closePopup();setSel({spot:s});$("spotName").scrollIntoView({behavior:"smooth",block:"start"})};d.appendChild(b);return d}
 function renderDays(){const days=[...new Set(D.T.map(t=>t.slice(0,10)))].slice(0,7);["mapDays","wxDays"].forEach(id=>{const box=$(id);box.replaceChildren();days.forEach(d=>{const b=document.createElement("button");b.type="button";b.dataset.d=d;b.textContent=d===S.today?"Oggi":dayName(d,{weekday:"short"})+" "+Number(d.slice(8));b.onclick=()=>setSel({date:d});box.appendChild(b)})})}
-function legend(){const w=R.layer==="wind",lg=$("mLegend");$("legendBar").style.background="linear-gradient(90deg,"+PAL[w?"wind":"wave"].map(c=>`rgb(${c})`).join(",")+")";$("legendTicks").innerHTML=(w?["0","6","12","18","24","30+ kn"]:["0","0,5","1","1,5","2","2,5","3+ m"]).map(x=>`<span>${x}</span>`).join("");$("legendTitle").textContent=w?"Velocità del vento":"Altezza delle onde";$("legendFlow").innerHTML=(R.layer!=="wind"?'<span><i style="background:rgb(255,92,170)"></i>Scie rosa = onde</span>':"")+(R.layer!=="wave"?'<span><i style="background:#fff"></i>Scie bianche = vento</span>':"")}
+function legend(){const w=R.layer==="wind",lg=$("mLegend");$("legendBar").style.background="linear-gradient(90deg,"+PAL[w?"wind":"wave"].map(c=>`rgb(${c})`).join(",")+")";$("legendTicks").innerHTML=(w?["0","5","10","15","20","25+ kn"]:["0","0,4","0,8","1,2","1,6","2,0","2,4+ m"]).map(x=>`<span>${x}</span>`).join("");$("legendTitle").textContent=w?"Velocità del vento":"Altezza delle onde";$("legendFlow").innerHTML=(R.layer!=="wind"?'<span><i style="background:rgb(255,92,170)"></i>Scie rosa = onde</span>':"")+(R.layer!=="wave"?'<span><i style="background:#fff"></i>Scie bianche = vento</span>':"")}
 function renderMap(){
  if(!map||!D.T.length)return;const k=curK();if(k<0)return;
  $("mSlider").value=k;$("mTime").textContent=dayName(S.date,{weekday:"short",day:"numeric",month:"short"})+" · "+pad2(S.hour)+":00";
@@ -1203,7 +1250,7 @@ function seg(id,attr,fn){$(id).querySelectorAll("button[data-"+attr+"]").forEach
 const L_=window.L;
 let userMoved=false;
 function fitSicily(){userMoved=false;map.fitBounds([[36.45,12.2],[38.55,15.8]],{paddingTopLeft:[6,78],paddingBottomRight:[6,44]})}
-function fitSpots(){userMoved=true;map.fitBounds([[37.9,12.45],[38.35,14.2]],{paddingTopLeft:[20,80],paddingBottomRight:[20,40]})}
+function fitSpots(){userMoved=true;map.fitBounds([[37.45,12.35],[38.32,14.15]],{paddingTopLeft:[20,80],paddingBottomRight:[20,40]})}
 function initMap(){
  map=L_.map("map",{scrollWheelZoom:false,zoomSnap:.25,zoomDelta:.5,maxZoom:11,maxBounds:EXT,maxBoundsViscosity:1});
  map.createPane("surface").style.zIndex=350;map.createPane("land").style.zIndex=360;
@@ -1223,7 +1270,7 @@ function initUI(){
  sel.onchange=()=>{const s=spots.find(x=>x.id===sel.value);setSel({spot:s});if(map)map.panTo([s.lat,s.lon])};
  $("refreshBtn").onclick=()=>loadAll();$("mapRetry").onclick=()=>loadAll();
  $("forecastDate").value=S.date;$("dateText").textContent=fmtDate(S.date);$("forecastDate").addEventListener("click",e=>{try{e.target.showPicker&&e.target.showPicker()}catch{}});$("forecastDate").onchange=e=>{if(e.target.value)setSel({date:e.target.value})};
- const shift=n=>{const d=new Date(S.date+"T12:00:00");d.setDate(d.getDate()+n);setSel({date:d.toISOString().slice(0,10)})};
+ const shift=n=>{const [y,m,day]=S.date.split("-").map(Number);const d=new Date(y,m-1,day+n);setSel({date:`${d.getFullYear()}-${pad2(d.getMonth()+1)}-${pad2(d.getDate())}`})};
  $("dPrev").onclick=()=>shift(-1);$("dNext").onclick=()=>shift(1);$("dToday").onclick=()=>{const r=rome();setSel({date:r.date,hour:r.hour,auto:true})};$("hourNow").onclick=()=>setSel({hour:defHour(S.date),auto:true});
  $("hourPrev").onclick=()=>setSel({hour:S.hour-1});$("hourNext").onclick=()=>setSel({hour:S.hour+1});$("hourSlider").oninput=e=>setSel({hour:Number(e.target.value)});
  $("hourBestHint").onclick=e=>{const h=e.currentTarget.dataset.h;if(h!=="")setSel({hour:Number(h)})};
@@ -1302,7 +1349,7 @@ function initWxMap(){
 function initWxUI(){
  $("wxPlay").onclick=()=>play(!R.timer);$("wxPrev").onclick=()=>stepK(-1);$("wxNext").onclick=()=>stepK(1);
  $("wxSlider").oninput=e=>{const t=D.T[Number(e.target.value)];if(t)setSel({date:t.slice(0,10),hour:+t.slice(11,13)})};
- $("wxSpots").onclick=()=>{if(!wxMap)return;wxMoved=true;wxMap.fitBounds([[37.9,12.45],[38.35,14.2]],{paddingTopLeft:[20,80],paddingBottomRight:[20,40]})};$("wxSicily").onclick=()=>{if(wxMap)wxFit()};
+ $("wxSpots").onclick=()=>{if(!wxMap)return;wxMoved=true;wxMap.fitBounds([[37.45,12.35],[38.32,14.15]],{paddingTopLeft:[20,80],paddingBottomRight:[20,40]})};$("wxSicily").onclick=()=>{if(wxMap)wxFit()};
 }
 
 function setup(){
