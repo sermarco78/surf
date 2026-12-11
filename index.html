@@ -761,7 +761,7 @@ section[hidden]{display:none!important}.tramonto{border-color:#8a6d2c;background
 
 .stack{display:grid;gap:16px;margin-top:16px}
 .herowin{display:inline-flex;flex-direction:column;align-items:flex-start;gap:2px;margin:2px 0 12px;padding:8px 16px;border-radius:12px;background:#ffffff14;border:1px solid #ffffff2e;color:#fff;font-weight:800;font-size:22px;cursor:pointer;text-align:left}.herowin small{font-weight:600;font-size:12px;color:#cfe3ee}.herowin[hidden]{display:none}
-</style>
+.stars{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}.stars button{min-width:46px;font-size:20px}.stars button.on{background:var(--amber);color:#1b1300;border-color:var(--amber)}.chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}.chip{display:flex!important;flex-direction:row!important;align-items:center;gap:6px;width:auto!important;background:#0b2233;border:1px solid var(--line);border-radius:10px;padding:6px 10px;font-size:13px}.chip input{width:auto}#profBox h4{margin:18px 0 8px;color:var(--cyan);font-size:15px}.fitnote{font-size:12px;color:var(--muted);margin-top:6px}</style>
 </head>
 <body>
 <div class="wrap">
@@ -844,15 +844,15 @@ section[hidden]{display:none!important}.tramonto{border-color:#8a6d2c;background
     <section class="panel" style="margin-top:16px"><h3>Nuova osservazione</h3>
       <form id="observationForm">
         <div class="formgrid">
-          <label>Surfista / nickname<input id="surfer" maxlength="40" placeholder="Es. Luca" required></label>
           <label>Spot<select id="obsSpot"></select></label>
           <label>Data e ora<input id="obsDate" type="datetime-local" required></label>
           <label>Qualità onde trovate<select id="quality"><option value="1">1 · Pessime</option><option value="2">2 · Scarse</option><option value="3" selected>3 · Discrete</option><option value="4">4 · Buone</option><option value="5">5 · Ottime</option></select></label>
+          <div style="grid-column:1/-1"><b>Aderenza della previsione</b><input type="hidden" id="obsFit" value=""><div class="stars" id="fitStars"></div><div class="fitnote" id="fitCap"></div><div id="whyWrap" hidden><div class="fitnote">Cosa non tornava? (facoltativo)</div><div class="chips" id="whyBox"></div></div></div>
           <label>Altezza onde osservata (m)<input id="obsWave" type="number" min="0" max="10" step="0.1" placeholder="Es. 0.8"></label>
           <label>Periodo osservato (s)<input id="obsPeriod" type="number" min="0" max="30" step="0.5" placeholder="Es. 8"></label>
-          <label>Direzione swell (°)<input id="obsSwell" type="number" min="0" max="360" step="1" placeholder="0–360"></label>
+          <label>Direzione swell<select id="obsSwell"><option value="">—</option><option value="0">N</option><option value="45">NE</option><option value="90">E</option><option value="135">SE</option><option value="180">S</option><option value="225">SO</option><option value="270">O</option><option value="315">NO</option></select></label>
           <label>Vento (nodi)<input id="obsWind" type="number" min="0" max="100" step="0.5" placeholder="Es. 5"></label>
-          <label>Direzione vento (°)<input id="obsWindDir" type="number" min="0" max="360" step="1" placeholder="0–360"></label>
+          <label>Direzione vento<select id="obsWindDir"><option value="">—</option><option value="0">N</option><option value="45">NE</option><option value="90">E</option><option value="135">SE</option><option value="180">S</option><option value="225">SO</option><option value="270">O</option><option value="315">NO</option></select></label>
           <label>Raffiche (nodi)<input id="obsGust" type="number" min="0" max="120" step="0.5" placeholder="Es. 8"></label>
         </div>
         <label style="margin-top:12px">Note (facoltative)<textarea id="obsNotes" maxlength="500" placeholder="Direzione corrente, affollamento, qualità del vento, tipo di onda…"></textarea></label>
@@ -860,9 +860,10 @@ section[hidden]{display:none!important}.tramonto{border-color:#8a6d2c;background
       </form>
       <div class="smallnote">Per una calibrazione utile, inserisci la qualità realmente trovata e, quando possibile, i valori osservati. Il pulsante di compilazione riporta i dati del modello al momento dell'ultimo aggiornamento, non una misurazione reale.</div>
     </section>
+    <section class="panel" id="profilePanel" style="margin-top:16px"><div class="sectionhead"><h3>Scheda spot · impronta digitale</h3><span class="sub">Una tantum, sempre modificabile</span></div><label>Spot<select id="profSpot"></select></label><div id="profBox"></div><div class="formactions"><button class="primary" id="profSave" type="button">Salva scheda</button><button id="profReset" type="button">Ripristina valori attuali</button></div></section>
     <section class="panel" style="margin-top:16px"><div class="sectionhead"><h3>Stato della calibrazione</h3><span class="sub">Separato per spot</span></div><div id="spotCalibration"></div></section>
     <section class="panel" style="margin-top:16px"><div class="sectionhead"><h3>Osservazioni recenti</h3><span class="sub" id="recordCount">0 registrazioni</span></div><div id="recordList" class="records"></div><div class="formactions"><button id="exportData" type="button">Esporta archivio JSON</button><button id="importData" type="button">Importa archivio JSON</button><button id="clearData" type="button">Cancella archivio</button><input id="importFile" type="file" accept="application/json,.json" hidden></div></section>
-    <div class="notice"><b>Come lavora l'algoritmo:</b> con meno di 5 osservazioni per spot il punteggio resta quello iniziale. Da 5 osservazioni in poi, le condizioni simili a quelle già registrate contribuiscono progressivamente al risultato. È una calibrazione sperimentale, non un modello scientifico né una valutazione della sicurezza.</div>
+    <div class="notice"><b>Come lavora l'algoritmo:</b> gli spot con scheda salvata usano le tue tabelle di swell e vento al posto dei valori predefiniti. con meno di 5 osservazioni per spot il punteggio resta quello iniziale. Da 5 osservazioni in poi, le condizioni simili a quelle già registrate contribuiscono progressivamente al risultato. È una calibrazione sperimentale, non un modello scientifico né una valutazione della sicurezza.</div>
   </main>
   <div class="notice"><b>Nota importante:</b> l'indice 0–100 è una stima sperimentale basata su regole generiche. Non è una misura certificata della qualità delle onde e non valuta la sicurezza in acqua. Non usare il punteggio come indicazione di sicurezza.</div>
   <div class="footer">Mamà Surf · Prototipo 0.2 · Dati Open-Meteo · Verifica sempre le condizioni sul posto.</div>
@@ -905,6 +906,22 @@ const curK=()=>kOf(S.date,S.hour);
 const scColor=sc=>sc===null||sc===undefined?"#9aa7b0":sc<30?"#ff6b6b":sc<50?"#ffb347":sc<75?"#fde68a":"#5eead4";
 const cap=t=>t.charAt(0).toUpperCase()+t.slice(1);
 
+/* ===== Schede spot (impronta digitale) ===== */
+const CP=["N","NE","E","SE","S","SO","O","NO"],sect=d=>Math.round(deg(d)/45)%8;
+const WHY=[["piu_piccola","Onda più piccola"],["piu_grande","Onda più grande"],["periodo","Periodo diverso"],["swell_dir","Swell da altra direzione"],["vento_dir","Vento da altra direzione"],["vento_forte","Vento più forte"],["vento_debole","Vento più debole"]];
+const PROF_KEY="sicilySpotProfiles_v1";
+function defProfile(s){const o=s._o||s,ex=o.exposure,sh=o.shoreAngle??ex,b=o.bottom||"";
+ return{faces:sect(ex),windFrom:sect(sh),blocked:[],bottom:/sabbia/.test(b)&&/reef|roccia|point|misto/.test(b)?"misto":/point/.test(b)?"point":/reef|roccia/.test(b)?"reef":/misto/.test(b)?"misto":"sabbia",
+ swell:CP.map((_,k)=>{const d=k*45,a=arcDistance(d,s.swellWindow);return a>0?(a<=22?1:0):angleDiff(d,ex)<23?3:angleDiff(d,ex)<68?2:1}),
+ wind:CP.map((_,k)=>{const d=k*45;return angleDiff(d,(sh+180)%360)<45?2:angleDiff(d,sh)<50?0:1}),
+ minWave:o.minWave||.45,minPeriod:5,maxWave:2.5,wsea:"a volte",goodKn:16,badKn:12,gust:"poco",orari:"",corrente:"",fx:""}}
+function cleanProf(p,s){p=p||{};const d=defProfile(s),i=(v,a,b,f)=>{v=Math.round(Number(v));return v>=a&&v<=b?v:f},n=(v,a,b,f)=>{v=validNum(v);return v!==null&&v>=a&&v<=b?v:f},t=v=>String(v||"").slice(0,300),arr=(a,b,f)=>f.map((x,k)=>i(a&&a[k],0,b,x));
+ return{faces:i(p.faces,0,7,d.faces),windFrom:i(p.windFrom,0,7,d.windFrom),blocked:Array.isArray(p.blocked)?[...new Set(p.blocked.map(Number).filter(x=>x>=0&&x<8))]:[],bottom:["sabbia","reef","misto","point"].includes(p.bottom)?p.bottom:d.bottom,swell:arr(p.swell,3,d.swell),wind:arr(p.wind,2,d.wind),minWave:n(p.minWave,0,5,d.minWave),minPeriod:n(p.minPeriod,0,20,d.minPeriod),maxWave:n(p.maxWave,0,10,d.maxWave),wsea:["si","a volte","no"].includes(p.wsea)?p.wsea:d.wsea,goodKn:n(p.goodKn,0,60,d.goodKn),badKn:n(p.badKn,0,60,d.badKn),gust:["molto","poco","niente"].includes(p.gust)?p.gust:d.gust,orari:t(p.orari),corrente:t(p.corrente),fx:t(p.fx)}}
+function loadProfiles(){try{const r=JSON.parse(localStorage.getItem(PROF_KEY)||"{}"),o={};for(const s of spots)if(r[s.id])o[s.id]=cleanProf(r[s.id],s);return o}catch{return{}}}
+function saveProfiles(){try{localStorage.setItem(PROF_KEY,JSON.stringify(PROF))}catch{notify("Salvataggio non riuscito: archivio del browser non disponibile o pieno.")}}
+function applyProfiles(){for(const s of spots){s._o=s._o||{exposure:s.exposure,shoreAngle:s.shoreAngle,bottom:s.bottom,minWave:s.minWave};const P=PROF[s.id];Object.assign(s,P?{exposure:P.faces*45,shoreAngle:P.windFrom*45,bottom:P.bottom,minWave:P.minWave}:s._o)}}
+const sl=(P,d)=>P.blocked.includes(sect(d))?0:P.swell[sect(d)];
+let PROF=loadProfiles();applyProfiles();
 const STORE_KEY="sicilySurfObservations_v1";
 let observations=loadObservations();
 function loadObservations(){try{return JSON.parse(localStorage.getItem(STORE_KEY)||"[]").map(cleanObs).filter(Boolean)}catch{return []}}
@@ -913,7 +930,7 @@ function validNum(v){return v!==""&&v!==null&&Number.isFinite(Number(v))?Number(
 function cleanObs(o){
  if(!o||typeof o!=="object")return null;const q=Math.round(Number(o.quality));if(!(q>=1&&q<=5)||!spots.some(s=>s.id===o.spotId))return null;
  const n=(v,a,b)=>{v=validNum(v);return v!==null&&v>=a&&v<=b?v:null},f=x=>({wave:n(x.wave,0,15),period:n(x.period,0,30),swellDir:n(x.swellDir,0,360),wind:n(x.wind,0,100),windDir:n(x.windDir,0,360),gust:n(x.gust,0,120)});
- return{id:String(o.id||"").slice(0,64)||(crypto.randomUUID?crypto.randomUUID():String(Date.now())+Math.random()),surfer:String(o.surfer||"").slice(0,40),spotId:o.spotId,date:String(o.date||"").slice(0,16),quality:q,...f(o),notes:String(o.notes||"").slice(0,500),fc:o.fc&&typeof o.fc==="object"?f(o.fc):null};
+ return{id:String(o.id||"").slice(0,64)||(crypto.randomUUID?crypto.randomUUID():String(Date.now())+Math.random()),surfer:String(o.surfer||"").slice(0,40),fit:(v=>v!==null&&v>=0&&v<=5?Math.round(v):null)(validNum(o.fit)),why:Array.isArray(o.why)?o.why.filter(x=>WHY.some(w=>w[0]===x)):[],spotId:o.spotId,date:String(o.date||"").slice(0,16),quality:q,...f(o),notes:String(o.notes||"").slice(0,500),fc:o.fc&&typeof o.fc==="object"?f(o.fc):null};
 }
 // Calibrazione: usa la previsione registrata con l'osservazione (se c'è), così confronta modello con modello; i campi mancanti (es. raffiche) non escludono il record.
 function inArc(dir,win){
@@ -928,7 +945,7 @@ function arcDistance(dir,win){
 function coastalWave(wave,swellDir,spot){
  if(!Number.isFinite(wave))return NaN;
  const gain=spot.swellGain||1;
- const openFactor=!Number.isFinite(swellDir)?1:inArc(swellDir,spot.swellWindow)?1:Math.max(.35,1-arcDistance(swellDir,spot.swellWindow)/110);
+ const P=PROF[spot.id],openFactor=!Number.isFinite(swellDir)?1:P?[.35,.7,1,1][sl(P,swellDir)]:inArc(swellDir,spot.swellWindow)?1:Math.max(.35,1-arcDistance(swellDir,spot.swellWindow)/110);
  return +(wave*gain*openFactor).toFixed(2);
 }
 function calibratedScore(base,f,spot){
@@ -959,23 +976,25 @@ function scoreSurf(wave,period,swellDir,wind,windDir,gust,spot){
  // Scala stimata per il Mediterraneo (valori iniziali da affinare con le osservazioni):
  // 1) Altezza efficace stimata vicino alla costa (riparo promontori + shoaling)
  const effWave=coastalWave(wave,swellDir,spot);
- const minW=spot.minWave||.45;
+ const P=PROF[spot.id],minW=(P&&P.minWave)||spot.minWave||.45;
  let h=effWave<.25?0:effWave<minW?(effWave-.25)/(minW-.25)*38:effWave<.85?38+(effWave-minW)/(.85-minW)*42:effWave<1.55?80+(effWave-.85)/.7*20:effWave<2.2?100-(effWave-1.55)/.65*28:effWave<3.0?72-(effWave-2.2)/.8*37:25;
 
+ if(P&&P.maxWave&&effWave>P.maxWave)h=Math.min(h,35);
  // 2) Curva periodo mediterranea: anche 6-8 s possono essere molto divertenti se ordinati
  let p=period<4?15:period<5.2?42:period<6.5?66:period<8?84:period<=11.5?96:period<=14?85:65;
 
+ if(P){if(P.minPeriod&&period<P.minPeriod)p=Math.min(p,25);if(P.wsea==="no"&&period<5)p=Math.min(p,20)}
  // 3) Finestra di esposizione reale dello spot (esclude settori coperti da capi/isole)
  const swellDiff=angleDiff(swellDir,spot.exposure);
  const outArc=arcDistance(swellDir,spot.swellWindow);
- let d=outArc>0?50:(swellDiff<25?100:swellDiff<45?86:swellDiff<70?68:55);
+ let d=P?[25,55,86,100][sl(P,swellDir)]:(outArc>0?50:(swellDiff<25?100:swellDiff<45?86:swellDiff<70?68:55));
 
  // 4) Vento rispetto all'orientamento reale della riva (shoreAngle)
  const shore=spot.shoreAngle??spot.exposure;
  const onshoreDiff=angleDiff(windDir,shore);
  const offshoreDiff=angleDiff(windDir,(shore+180)%360);
  let w=wind<=4?96:wind<=8?85:wind<=13?68:wind<=18?44:wind<=24?20:6;
- if(offshoreDiff<45){
+ if(P){const L=P.wind[sect(windDir)],gk=P.goodKn,bk=P.badKn;if(L===2)w=wind<=gk?Math.max(w,90):Math.max(0,90-(wind-gk)*5);else if(L===1)w=wind<=bk?w:Math.max(0,w-(wind-bk)*3-10);else w=Math.max(0,w-(wind<=4?10:34))}else if(offshoreDiff<45){
   // Vento di terra pulisce anche onde con periodo corto (6-7 s)
   w=wind<=16?Math.min(100,w+16):Math.max(0,w-6);
   if(period>=5.5&&period<8)p=Math.min(100,p+8);
@@ -988,7 +1007,7 @@ function scoreSurf(wave,period,swellDir,wind,windDir,gust,spot){
  }
 
  let g=gust<=wind+4?100:gust<=wind+8?78:gust<=wind+13?52:30;
- let total=Math.round(h*.27+p*.20+d*.18+w*.28+g*.07);
+ const gw=P?{molto:.12,poco:.07,niente:.02}[P.gust]:.07;let total=Math.round(h*.27+p*.20+d*.18+w*(.35-gw)+g*gw);
  return Math.max(0,Math.min(100,total));
 }
 function labelScore(s){if(s===null)return ["Dati insufficienti","—"];if(s<30)return["Poco favorevole","low"];if(s<50)return["Condizioni deboli","low"];if(s<75)return["Possibili condizioni interessanti","mid"];return["Potenzialmente buono","good"]}
@@ -1155,11 +1174,11 @@ function renderWind(){
  box.innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Andamento del vento da 8 ore prima a 8 ore dopo le ${hh}">${g}</svg>`;
  // riepilogo
  const ok=pts.filter(p=>p.ok&&Number.isFinite(p.w)),cur=pts[8];let sum="";
- if(cur&&cur.ok&&Number.isFinite(cur.w)){const tp=windType(s,cur.dir),bf=beaufort(cur.w);sum=`Alle <b>${hh}</b>: <b>${fmt(cur.w,0)} kn</b> (raffiche ${fmt(cur.g,0)}) da <b>${compass(cur.dir)} ${Math.round(deg(cur.dir))}°</b>, <b>${windName(cur.dir)}</b>. Forza ${bf.n} Beaufort: ${bf.t}.`}
+ if(cur&&cur.ok&&Number.isFinite(cur.w)){const tp=windType(s,cur.dir),bf=beaufort(cur.w);sum=`Alle <b>${hh}</b>: <b>${fmt(cur.w,0)} kn</b> (raffiche ${fmt(cur.g,0)}) da <b>${compass(cur.dir)}</b>, <b>${windName(cur.dir)}</b>. Forza ${bf.n} Beaufort: ${bf.t}.`}
  if(ok.length>1){const a=ok[0],z=ok[ok.length-1],pk=ok.reduce((x,y)=>y.w>x.w?y:x),mn=ok.reduce((x,y)=>y.w<x.w?y:x),gm=Math.max(...ok.map(p=>p.g).filter(Number.isFinite)),df=z.w-a.w,tr=Math.abs(df)<2?"stabile":df>0?"in aumento":"in calo",turn=angleDiff(a.dir,z.dir)>=45?` La direzione gira da ${compass(a.dir)} (${windName(a.dir)}) a ${compass(z.dir)} (${windName(z.dir)}).`:` La direzione resta più o meno la stessa.`;
   sum+=` Nella finestra il vento varia da ${fmt(mn.w,0)} a ${fmt(pk.w,0)} kn (picco alle ${pk.t.slice(11,16)}${Number.isFinite(gm)?`, raffica massima ${fmt(gm,0)} kn`:""}), tendenza ${tr}.${turn}`}
  $("windSum").innerHTML=sum||"Dati del vento non disponibili.";
- const rows=pts.filter(p=>p.ok).map(p=>{const tp=windType(s,p.dir);return `<tr data-k="${p.i}"${p.i===k?' class="sel"':""}><td>${p.t.slice(0,10)!==S.date?dayName(p.t.slice(0,10),{weekday:"short"})+" ":""}${p.t.slice(11,16)}</td><td>${fmt(p.w,0)}</td><td>${fmt(p.g,0)}</td><td>${compass(p.dir)} ${Math.round(deg(p.dir))}°</td><td>${windName(p.dir)}</td></tr>`}).join("");
+ const rows=pts.filter(p=>p.ok).map(p=>{const tp=windType(s,p.dir);return `<tr data-k="${p.i}"${p.i===k?' class="sel"':""}><td>${p.t.slice(0,10)!==S.date?dayName(p.t.slice(0,10),{weekday:"short"})+" ":""}${p.t.slice(11,16)}</td><td>${fmt(p.w,0)}</td><td>${fmt(p.g,0)}</td><td>${compass(p.dir)}</td><td>${windName(p.dir)}</td></tr>`}).join("");
  const tb=$("windTable");tb.innerHTML=`<table><thead><tr><th>Ora</th><th>Vento kn</th><th>Raffica kn</th><th>Direzione</th><th>Nome</th></tr></thead><tbody>${rows}</tbody></table>`;
  const sel=tb.querySelector("tr.sel");if(sel)tb.scrollTop=Math.max(0,sel.offsetTop-tb.clientHeight/2);
 }
@@ -1372,25 +1391,51 @@ function initCalibration(){
  $("tabCalibration").addEventListener("click",()=>{showPage("calibration");renderCalibration()});
  $("fillForecast").addEventListener("click",()=>{
   const f=forecastAt($("obsSpot").value,$("obsDate").value);if(!f){notify("Nessuna previsione per quella data e ora (disponibili: oggi e i 6 giorni successivi).");return}
-  const g=(v,n=1)=>Number.isFinite(v)?String(+v.toFixed(n)):"";$("obsWave").value=g(f.wave);const h5=v=>Number.isFinite(v)?Math.round(v*2)/2:NaN;$("obsPeriod").value=g(h5(f.period));$("obsSwell").value=g(f.swellDir,0);$("obsWind").value=g(h5(f.wind));$("obsWindDir").value=g(f.windDir,0);$("obsGust").value=g(h5(f.gust));
+  const g=(v,n=1)=>Number.isFinite(v)?String(+v.toFixed(n)):"";$("obsWave").value=g(f.wave);const h5=v=>Number.isFinite(v)?Math.round(v*2)/2:NaN;$("obsPeriod").value=g(h5(f.period));$("obsSwell").value=Number.isFinite(f.swellDir)?String(sect(f.swellDir)*45):"";$("obsWind").value=g(h5(f.wind));$("obsWindDir").value=Number.isFinite(f.windDir)?String(sect(f.windDir)*45):"";$("obsGust").value=g(h5(f.gust));
  });
- $("observationForm").addEventListener("submit",e=>{e.preventDefault();const row=cleanObs({id:crypto.randomUUID?crypto.randomUUID():String(Date.now())+Math.random(),surfer:$("surfer").value.trim(),spotId:$("obsSpot").value,date:$("obsDate").value,quality:$("quality").value,wave:$("obsWave").value,period:$("obsPeriod").value,swellDir:$("obsSwell").value,wind:$("obsWind").value,windDir:$("obsWindDir").value,gust:$("obsGust").value,notes:$("obsNotes").value,fc:forecastAt($("obsSpot").value,$("obsDate").value)});if(!row||!row.surfer){notify("Inserisci il nome o nickname del surfista.");return}observations.push(row);persistObservations();$("observationForm").reset();$("obsDate").value=localDateTime();$("obsSpot").value=activeSpot.id;notify("Osservazione salvata su questo dispositivo.")});
+ $("observationForm").addEventListener("submit",e=>{e.preventDefault();const row=cleanObs({id:crypto.randomUUID?crypto.randomUUID():String(Date.now())+Math.random(),fit:$("obsFit").value,why:[...document.querySelectorAll("#whyBox input:checked")].map(x=>x.value),spotId:$("obsSpot").value,date:$("obsDate").value,quality:$("quality").value,wave:$("obsWave").value,period:$("obsPeriod").value,swellDir:$("obsSwell").value,wind:$("obsWind").value,windDir:$("obsWindDir").value,gust:$("obsGust").value,notes:$("obsNotes").value,fc:forecastAt($("obsSpot").value,$("obsDate").value)});if($("obsFit").value===""){notify("Dai le stelle di aderenza (da 0 a 5).");return}if(!row)return;observations.push(row);persistObservations();$("observationForm").reset();setFit("");$("obsDate").value=localDateTime();$("obsSpot").value=activeSpot.id;notify("Osservazione salvata su questo dispositivo.")});
  $("exportData").addEventListener("click",exportObservations);
  $("importData").addEventListener("click",()=>$("importFile").click());
  $("importFile").addEventListener("change",importObservations);
  $("clearData").addEventListener("click",()=>{if(confirm("Vuoi cancellare tutte le osservazioni salvate su questo dispositivo? Questa operazione non si può annullare.")){observations=[];persistObservations()}});
- renderCalibration();
+ renderCalibration();initProfileUI();
 }
+
+const FITT=["Realtà lontanissima dalla previsione","Molto diversa","Piuttosto diversa","Abbastanza aderente","Aderente","Perfettamente aderente"];
+function setFit(v){v=String(v);$("obsFit").value=v;$("fitStars").querySelectorAll("button").forEach(b=>{const n=+b.dataset.n;b.classList.toggle("on",v!==""&&(n===0?v==="0":v!=="0"&&n<=+v))});$("fitCap").textContent=v===""?"Tocca le stelle: 0 = realtà lontanissima dalla previsione, 5 = perfettamente aderente":v+" · "+FITT[+v];$("whyWrap").hidden=!(v!==""&&+v<=2)}
+function fitInfo(s){const r=observations.filter(o=>o.spotId===s.id&&o.fit!==null);if(!r.length)return"";const m1=a=>a.reduce((x,y)=>x+y,0)/a.length,hints=[];
+ const grp=(key,nm,lab)=>{const m={};r.forEach(o=>{const v=(o.fc&&Number.isFinite(o.fc[key])?o.fc:o)[key];if(Number.isFinite(v))(m[sect(v)]??=[]).push(o.fit)});for(const k in m)if(m[k].length>=3&&m1(m[k])<=2)hints.push(`${lab} ${nm(k)}: aderenza media ${m1(m[k]).toFixed(1)}/5 in ${m[k].length} sessioni, rivedi la scheda`)};
+ grp("windDir",k=>WN[k],"Con");grp("swellDir",k=>"da "+CP[k],"Con swell");
+ return `<div class="fitnote">Aderenza media ${m1(r.map(o=>o.fit)).toFixed(1)}/5 su ${r.length} valutate${hints.map(h=>`<br>⚠️ ${h}`).join("")}</div>`}
+const sel=(id,o,v)=>`<select id="pf_${id}">${o.map(x=>`<option value="${x[0]}"${String(x[0])===String(v)?" selected":""}>${x[1]}</option>`).join("")}</select>`,cpo=CP.map((c,i)=>[i,c]);
+function renderProfile(){const id=$("profSpot").value,s=spots.find(x=>x.id===id),P=PROF[id]||defProfile(s),SW=["❌ non entra","🟡 entra poco / solo se grosso","✅ funziona","⭐ ideale"].map((t,i)=>[i,t]),WD=["❌ rovina","🟡 tollerabile","✅ pulisce"].map((t,i)=>[i,t]);
+ const num=(k,l,st)=>`<label>${l}<input id="pf_${k}" type="number" step="${st}" min="0" value="${P[k]}"></label>`,ta=(k,l)=>`<label>${l}<textarea id="pf_${k}" maxlength="300">${escapeHtml(P[k])}</textarea></label>`;
+ $("profBox").innerHTML=`<div class="fitnote">${PROF[id]?"Scheda salvata: l'algoritmo usa queste tabelle.":"Valori attuali dell'app, non ancora confermati. Controllali, correggi e premi Salva scheda."}</div>
+ <h4>A · Dove guarda lo spot</h4><div class="formgrid"><label>Il mare davanti guarda a${sel("faces",cpo,P.faces)}</label><label>Vento di mare da${sel("windFrom",cpo,P.windFrom)}</label><label>Fondale${sel("bottom",["sabbia","reef","misto","point"].map(x=>[x,x]),P.bottom)}</label></div>
+ <label style="margin-top:10px">Settori coperti da capi, isole o moli</label><div class="chips">${CP.map((c,k)=>`<label class="chip"><input type="checkbox" data-b="${k}"${P.blocked.includes(k)?" checked":""}>${c}</label>`).join("")}</div>
+ <h4>B · Swell: da che direzione funziona</h4><div class="formgrid">${CP.map((c,k)=>`<label>${c}${sel("s"+k,SW,P.swell[k])}</label>`).join("")}</div>
+ <div class="formgrid" style="margin-top:10px">${num("minWave","Swell minimo (m)",.05)}${num("maxWave","Troppo grosso da (m)",.1)}${num("minPeriod","Periodo minimo (s)",.5)}<label>Mare di vento locale surfabile?${sel("wsea",[["si","sì"],["a volte","a volte"],["no","no"]],P.wsea)}</label></div>
+ <h4>C · Vento: quanto aiuta o rovina</h4><div class="formgrid">${WN.map((n,k)=>`<label>${n} (${CP[k]})${sel("w"+k,WD,P.wind[k])}</label>`).join("")}</div>
+ <div class="formgrid" style="margin-top:10px">${num("goodKn","Vento ✅: buono fino a (nodi)",1)}${num("badKn","Vento 🟡: rovina da (nodi)",1)}<label>Peso delle raffiche${sel("gust",[["molto","molto"],["poco","poco"],["niente","niente"]],P.gust)}</label></div>
+ <h4>D · Facoltative</h4>${ta("fx","Effetti anomali di un vento su questo spot")}${ta("orari","Orari o stagioni in cui rende meglio")}${ta("corrente","Corrente o shorebreak che cambiano la sessione")}`}
+function afterProfile(){if(D.T.length){D.sc={};renderAll()}renderProfile();renderCalibration()}
+function initProfileUI(){
+ $("fitStars").innerHTML=[0,1,2,3,4,5].map(n=>`<button type="button" data-n="${n}" aria-label="${n} stelle">${n?"★":"0"}</button>`).join("");$("fitStars").onclick=e=>{const b=e.target.closest("button");if(b)setFit(b.dataset.n)};
+ $("whyBox").innerHTML=WHY.map(w=>`<label class="chip"><input type="checkbox" value="${w[0]}">${w[1]}</label>`).join("");setFit("");
+ const ps=$("profSpot");spots.forEach(s=>{const o=document.createElement("option");o.value=s.id;o.textContent=s.name;ps.appendChild(o)});ps.value=activeSpot.id;ps.onchange=renderProfile;renderProfile();
+ $("profSave").onclick=()=>{const id=ps.value,s=spots.find(x=>x.id===id),g=k=>$("pf_"+k).value;PROF[id]=cleanProf({faces:g("faces"),windFrom:g("windFrom"),bottom:g("bottom"),blocked:[...document.querySelectorAll("#profBox [data-b]:checked")].map(x=>+x.dataset.b),swell:CP.map((_,k)=>g("s"+k)),wind:CP.map((_,k)=>g("w"+k)),minWave:g("minWave"),minPeriod:g("minPeriod"),maxWave:g("maxWave"),wsea:g("wsea"),goodKn:g("goodKn"),badKn:g("badKn"),gust:g("gust"),orari:g("orari"),corrente:g("corrente"),fx:g("fx")},s);saveProfiles();applyProfiles();afterProfile();notify("Scheda salvata su questo dispositivo.")};
+ $("profReset").onclick=()=>{const id=ps.value;if(!PROF[id]){notify("Stai già vedendo i valori attuali dell'app.");return}if(confirm("Tornare ai valori attuali dell'app per questo spot? La scheda salvata verrà eliminata.")){delete PROF[id];saveProfiles();applyProfiles();afterProfile()}};
+ $("importFile").addEventListener("change",e=>{const f=e.target.files[0];if(!f)return;f.text().then(t=>{const j=JSON.parse(t);if(j&&j.profiles){for(const s of spots)if(j.profiles[s.id])PROF[s.id]=cleanProf(j.profiles[s.id],s);saveProfiles();applyProfiles();afterProfile()}}).catch(()=>{})})}
 function showPage(which){const cal=which==="calibration";$("forecastPage").classList.toggle("active",!cal);$("calibrationPage").classList.toggle("active",cal);$("tabForecast").classList.toggle("active",!cal);$("tabCalibration").classList.toggle("active",cal);if(!cal)setTimeout(()=>{if(map)map.invalidateSize();if(wxMap)wxMap.invalidateSize()},100)}
 function renderCalibration(){
  if(!$("calTotal"))return;$("calTotal").textContent=observations.length;$("recordCount").textContent=`${observations.length} registrazioni`;
- $("spotCalibration").innerHTML=spots.map(s=>{const rows=observations.filter(o=>o.spotId===s.id),n=rows.length,pct=Math.min(100,n/20*100),state=n<5?"In raccolta dati":n<20?"Calibrazione iniziale":"Dataset più consistente";return `<div style="margin:12px 0"><div style="display:flex;justify-content:space-between;gap:8px;font-size:12px"><b>${s.name}</b><span>${n} osservazioni · ${state}</span></div><div class="bar"><i style="width:${pct}%"></i></div></div>`}).join("");
+ $("spotCalibration").innerHTML=spots.map(s=>{const rows=observations.filter(o=>o.spotId===s.id),n=rows.length,pct=Math.min(100,n/20*100),state=n<5?"In raccolta dati":n<20?"Calibrazione iniziale":"Dataset più consistente";return `<div style="margin:12px 0"><div style="display:flex;justify-content:space-between;gap:8px;font-size:12px"><b>${s.name}</b><span>${n} osservazioni · ${state}</span></div><div class="bar"><i style="width:${pct}%"></i></div>${fitInfo(s)}</div>`}).join("");
  const recent=[...observations].sort((a,b)=>String(b.date).localeCompare(String(a.date))).slice(0,30);
- $("recordList").innerHTML=recent.length?recent.map(o=>{const sp=spots.find(s=>s.id===o.spotId)?.name||o.spotId;return `<div class="record"><div><b>${escapeHtml(o.surfer)}</b> · ${escapeHtml(sp)}<br><small>${escapeHtml(o.date||"")} · Qualità ${o.quality}/5${o.wave!==null?` · Onde ${o.wave} m`:""}</small></div><button type="button" data-delete="${escapeHtml(o.id)}" aria-label="Elimina osservazione">Elimina</button></div>`}).join(""):'<div class="smallnote">Nessuna osservazione. Inserisci la prima sessione dopo aver surfato.</div>';
+ $("recordList").innerHTML=recent.length?recent.map(o=>{const sp=spots.find(s=>s.id===o.spotId)?.name||o.spotId;return `<div class="record"><div><b>${escapeHtml(sp)}</b><br><small>${escapeHtml(o.date||"")} · Aderenza ${o.fit!==null?o.fit+"/5 ★":"—"} · Qualità ${o.quality}/5${o.wave!==null?` · Onde ${o.wave} m`:""}</small></div><button type="button" data-delete="${escapeHtml(o.id)}" aria-label="Elimina osservazione">Elimina</button></div>`}).join(""):'<div class="smallnote">Nessuna osservazione. Inserisci la prima sessione dopo aver surfato.</div>';
  $("recordList").querySelectorAll("[data-delete]").forEach(b=>b.addEventListener("click",()=>{observations=observations.filter(o=>o.id!==b.dataset.delete);persistObservations()}));
 }
 function escapeHtml(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
-function exportObservations(){const blob=new Blob([JSON.stringify({app:"Mamà Surf",version:1,exportedAt:new Date().toISOString(),observations},null,2)],{type:"application/json"}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="sicily-surf-osservazioni.json";a.click();URL.revokeObjectURL(url)}
+function exportObservations(){const blob=new Blob([JSON.stringify({app:"Mamà Surf",version:2,profiles:PROF,exportedAt:new Date().toISOString(),observations},null,2)],{type:"application/json"}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="sicily-surf-osservazioni.json";a.click();URL.revokeObjectURL(url)}
 function importObservations(e){const file=e.target.files?.[0];if(!file)return;const reader=new FileReader();reader.onload=()=>{try{const parsed=JSON.parse(reader.result),incoming=Array.isArray(parsed)?parsed:parsed.observations;if(!Array.isArray(incoming))throw new Error("Formato non valido");const ids=new Set(observations.map(o=>o.id));let added=0;for(const raw of incoming.slice(0,5000)){const o=cleanObs(raw);if(o&&!ids.has(o.id)){observations.push(o);ids.add(o.id);added++}}persistObservations();notify(`Importate ${added} nuove osservazioni. I duplicati e i record non validi sono stati ignorati.`)}catch(err){notify("Impossibile importare il file: "+err.message)}e.target.value=""};reader.readAsText(file)}
 
 
